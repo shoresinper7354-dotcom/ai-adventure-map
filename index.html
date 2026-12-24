@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>AI 冒險地圖</title>
+<style>
+/* 羊皮紙地圖（設計稿 v2 的 A 版定案） */
+:root{
+  --bg:#d9c9a3; --bg2:#c9b78d; --paper:#f4e8cb; --paper2:#eadbb6; --panel:#fbf3df; --ink:#4a3526; --muted:#8a7355; --line:#d2bf93;
+  --path:#b79f72; --path-on:#a4473a; --accent:#a4473a; --accent-ink:#fff6e6; --accent-deep:#743026; --gold:#c39a3f;
+  --node:#fbf3df; --node-edge:#b9a273; --lock:#e3d5b1; --lock-ink:#b3a07a; --fog:rgba(244,232,203,.0);
+  --z1:#9dbb86; --z2:#e2ab70; --z3:#74ab9d; --z4:#a593cb;
+  --glow:0 0 0 rgba(0,0,0,0); --shadow:0 10px 26px rgba(74,53,38,.22); --star:none;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);
+  font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;min-height:100vh;line-height:1.6;transition:background .3s,color .3s}
+.serif{font-family:"Songti TC","Noto Serif TC","PMingLiU",serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.wrap{max-width:460px;margin:0 auto;padding:0 14px 120px;position:relative}
+
+
+/* 頂部：冒險者卡 */
+.top{position:sticky;top:0;z-index:20;padding:10px 0 8px;background:linear-gradient(180deg,var(--bg) 80%,transparent)}
+.card{background:var(--panel);border-radius:20px;box-shadow:var(--shadow);padding:12px 14px;border:2px solid var(--gold);outline:1px solid var(--gold);outline-offset:-6px}
+.hero{display:flex;gap:12px;align-items:center}
+.avatar{width:60px;height:60px;border-radius:50%;background:var(--paper2);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;flex:none}
+.title{font-size:20px;font-weight:900;letter-spacing:1px;line-height:1.2}
+.sub{display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.lv{font-weight:900;font-size:13px;padding:2px 10px;border-radius:999px;background:var(--accent);color:var(--accent-ink)}
+.sub b{color:var(--ink)}
+.bar{height:12px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:10px;border:1px solid var(--gold)}
+.bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--z1),var(--z2),var(--z3),var(--z4));transition:width .5s}
+.barlabel{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+
+/* 地圖 */
+.mapframe{margin-top:8px;padding:10px;border-radius:26px;background:var(--paper);border:3px double var(--gold);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.mapframe:before{content:"";position:absolute;inset:0;background-image:var(--star);pointer-events:none;opacity:.8}
+.mapframe:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 60px rgba(74,53,38,.25)}
+.grain{position:absolute;inset:0;width:100%;height:100%;opacity:.18;pointer-events:none;mix-blend-mode:multiply}
+.map{position:relative}
+.map svg.route{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.seg{fill:none;stroke:var(--path);stroke-width:6;stroke-linecap:round;stroke-dasharray:2 14}
+.seg.on{stroke:var(--path-on);stroke-dasharray:14 10}
+.zone{position:absolute;left:0;right:0;border-radius:22px;opacity:.3}
+.zhead{position:absolute;left:8px;right:8px;height:58px;display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:14px;
+  background:var(--panel);border:1.5px solid var(--gold);font-weight:900;font-size:18px;letter-spacing:1px}
+.zhead .ico{width:40px;height:40px;flex:none}
+.zhead small{font-weight:600;color:var(--muted);font-size:11px;margin-left:auto;letter-spacing:0;text-align:right;line-height:1.3;font-family:-apple-system,"PingFang TC",sans-serif}
+.node{position:absolute;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;
+  background:var(--node);border:3px solid var(--zc);box-shadow:0 6px 0 var(--node-edge),inset 0 0 0 4px var(--node),inset 0 0 0 5.5px var(--zc);
+  font-size:24px;font-weight:900;display:flex;align-items:center;justify-content:center;transition:transform .12s,box-shadow .12s}
+.node:hover{transform:translateY(-2px)}
+.node:active{transform:translateY(4px)}
+.node.done{background:var(--zc);color:#2c2118;box-shadow:0 6px 0 var(--node-edge),inset 0 0 0 4px var(--zc),inset 0 0 0 5.5px rgba(255,255,255,.75)}
+.node.lock{background:var(--lock);border-color:var(--lock-ink);border-style:dashed;color:var(--lock-ink);box-shadow:none}
+.node.today{animation:pulse 1.6s infinite}
+.node.gate{border-radius:20px;transform:rotate(45deg);width:62px;height:62px;margin:-31px 0 0 -31px}
+.node.gate>span{transform:rotate(-45deg);display:flex}
+.node.gate:hover{transform:rotate(45deg) scale(1.05)}
+.node>span{display:flex;align-items:center;justify-content:center}
+@keyframes pulse{0%,100%{outline:0 solid var(--zc);outline-offset:0}50%{outline:4px solid transparent;outline-offset:10px}}
+.node.today{outline:3px solid var(--zc);outline-offset:4px}
+.here{position:absolute;transform:translate(-50%,-100%);margin-top:-42px;display:flex;align-items:center;gap:2px;pointer-events:none;animation:bob 1.2s infinite}
+.here b{background:var(--accent);color:var(--accent-ink);font-size:12px;padding:2px 10px;border-radius:999px;white-space:nowrap}
+@keyframes bob{0%,100%{margin-top:-42px}50%{margin-top:-48px}}
+.lab{position:absolute;width:148px;font-size:13px;font-weight:800;line-height:1.35;transform:translateY(-50%);pointer-events:none}
+.lab small{display:block;font-weight:700;color:var(--muted);font-size:11px}
+.lab.l{text-align:right}
+.lab.dim{color:var(--muted)}
+.lt{display:flex;gap:3px;margin-top:3px;flex-wrap:wrap}
+.lab.l .lt{justify-content:flex-end}
+.lt i{font-style:normal;background:var(--ink);color:var(--paper);border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800}
+.bridge{position:absolute;left:0;right:0;text-align:center;font-size:12px;color:var(--muted);letter-spacing:4px}
+.end{position:absolute;left:0;right:0;text-align:center;font-size:14px;font-weight:900;color:var(--accent)}
+.compass{position:absolute;right:10px;width:54px;height:54px;opacity:.55;pointer-events:none}
+
+/* 底部按鈕 */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  background:linear-gradient(0deg,var(--bg2) 70%,transparent);display:flex;justify-content:center}
+.big{min-height:58px;width:100%;max-width:432px;border-radius:16px;background:var(--accent);color:var(--accent-ink);border:2px solid var(--gold);
+  font-size:17px;font-weight:900;box-shadow:0 6px 0 var(--accent-deep);display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,box-shadow .12s}
+.big:hover{filter:brightness(1.07)}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 var(--accent-deep)}
+.big.ghost{background:var(--paper);color:var(--ink);box-shadow:0 6px 0 var(--line)}
+.big[disabled]{opacity:.45;pointer-events:none}
+
+/* 抽屜：任務卷軸 */
+.veil{position:fixed;inset:0;z-index:40;background:rgba(30,20,12,.5);opacity:0;pointer-events:none;transition:opacity .2s}
+.veil.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;max-width:460px;margin:0 auto;max-height:88vh;overflow:auto;
+  background:var(--panel);border-radius:26px 26px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));border-top:3px double var(--gold);
+  transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.9,.3,1);box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+.sheet.show{transform:none}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 10px}
+.x{position:absolute;right:12px;top:12px;width:48px;height:48px;border-radius:50%;background:var(--paper2);font-size:20px;font-weight:900;border:1.5px solid var(--line)}
+.x:hover{border-color:var(--accent)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding-right:56px}
+.chip{font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--zc,var(--line));color:#2c2118}
+.chip.plain{background:var(--paper2);color:var(--ink)}
+.sheet h2{font-size:23px;margin:10px 0 2px;line-height:1.3;letter-spacing:1px}
+.punch{font-size:15px;color:var(--muted);margin:0 0 10px}
+.foe{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--paper2);border:1.5px dashed var(--zc)}
+.foe .pic{width:72px;height:72px;flex:none}
+.foe.tamed .pic{animation:hop .9s ease}
+@keyframes hop{0%,100%{transform:none}30%{transform:translateY(-10px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}}
+.foe b{display:block;font-size:17px}
+.foe span{font-size:13px;color:var(--muted)}
+.foe em{font-style:normal;font-weight:900;color:var(--accent);font-size:13px}
+.sec{margin-top:12px;padding:14px;border-radius:16px;background:var(--paper2)}
+.sec h3{margin:0 0 6px;font-size:15px}
+.sec ol{margin:0;padding-left:22px}
+.sec li{margin:6px 0}
+.sec .say{display:block;margin:6px 0;padding:8px 10px;border-radius:10px;background:var(--panel);font-weight:700;border-left:4px solid var(--gold)}
+.sample{font-size:12px;color:var(--muted);margin-top:8px}
+details.qa{margin-top:12px;border-radius:16px;background:var(--paper2);padding:0 14px}
+details.qa summary{min-height:56px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+details.qa p{margin:0 0 12px}
+details.qa p b{display:block}
+details.how{margin:8px 0 0;background:var(--panel);border:1.5px solid var(--line)}
+.special{margin-top:12px;padding:14px;border-radius:16px;border:2px solid var(--gold);background:var(--panel)}
+.special h3{margin:0 0 6px;font-size:15px}
+.special ul{margin:0;padding-left:20px}
+.save{margin-top:16px}
+.save label{font-weight:900;font-size:16px;display:block;margin-bottom:2px}
+.save label small{display:block;font-weight:600;color:var(--muted);font-size:12px;font-family:-apple-system,"PingFang TC",sans-serif}
+.save textarea{width:100%;min-height:96px;border-radius:14px;border:2px solid var(--gold);background:var(--paper);color:var(--ink);font:inherit;padding:12px;resize:vertical;margin-top:6px}
+.save textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.hint{font-size:12px;color:var(--muted);margin:6px 2px 12px}
+.okline{margin:10px 0 0;font-weight:800;color:var(--accent)}
+.booklist{list-style:none;padding:0;margin:10px 0}
+.booklist li{padding:12px;border-radius:12px;background:var(--paper2);margin-bottom:8px;border-left:4px solid var(--gold)}
+.booklist small{display:block;color:var(--muted);font-size:12px;font-weight:700}
+.empty{padding:22px;text-align:center;color:var(--muted);background:var(--paper2);border-radius:16px;margin:10px 0}
+.toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);z-index:60;background:var(--ink);color:var(--paper);
+  padding:10px 18px;border-radius:999px;font-weight:800;font-size:14px;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.spark{position:fixed;z-index:70;width:10px;height:10px;pointer-events:none;animation:fly .9s ease-out forwards;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.2) rotate(180deg);opacity:0}}
+.foot{text-align:center;font-size:12px;color:var(--muted);margin-top:16px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="card">
+      <div class="hero">
+        <div class="avatar" id="avatar"></div>
+        <div style="flex:1;min-width:0">
+          <div class="title serif">AI 冒險地圖</div>
+          <div class="sub"><span class="lv" id="lv"></span><span id="rank"></span></div>
+          <div class="sub" id="pet"></div>
+        </div>
+      </div>
+      <div class="bar"><i id="barFill"></i></div>
+      <div class="barlabel"><span id="barText"></span><span>只存在這支手機，別人看不到</span></div>
+    </div>
+  </div>
+
+  <details class="qa how">
+    <summary>第一次來？怎麼玩（30 秒看完）</summary>
+    <p><b>一天一個任務</b>跟著課程走，每天早上多開一個。點地圖上的圓鈕就能看今天要做什麼，大約 5 分鐘。</p>
+    <p><b>學會一句咒語</b>每個任務最後有一句話讓你存下來，可以照抄，也可以改成自己的。存了就收服當天的小怪，任務完成。</p>
+    <p><b>咒語書就是你的 AI 說明書</b>存過的句子都在最下面的咒語書，一鍵複製，貼進你自己的 AI。</p>
+    <p><b>沒有輸贏</b>沒有血量、沒有排名、沒有期限。進度只存在你這支手機，別人看不到。</p>
+  </details>
+
+  <div class="mapframe">
+    <svg class="grain" aria-hidden="true"><filter id="pn"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .33  0 0 0 0 .2  0 0 0 .9 0"/></filter><rect width="100%" height="100%" filter="url(#pn)"/></svg>
+    <div class="map" id="map"></div>
+  </div>
+  <div class="foot">沒有血量、沒有排名、沒有期限。走過的任務隨時可以回頭補。</div>
+</div>
+
+<div class="dock"><button class="big" id="bookBtn"></button></div>
+<div class="veil" id="veil"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 自己畫的圖示、夥伴、小怪（不靠表情符號字型，不用任何遊戲的圖） ===== */
+const SV = (d, w) => `<svg viewBox="0 0 24 24" width="${w||22}" height="${w||22}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  lock: w => SV('<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', w),
+  book: w => SV('<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M12 7.5l.9 1.9 2.1.3-1.5 1.4.4 2-1.9-1-1.9 1 .4-2L9 9.700l2.100-.3z" fill="currentColor" stroke="none"/>', w),
+  flag: w => SV('<path d="M6 21V4"/><path d="M6 5h11l-2.500 3.500L17 12H6" fill="currentColor"/>', w),
+};
+const PET = [
+  `<svg viewBox="0 0 32 32" width="44" height="44" aria-hidden="true"><ellipse cx="16" cy="18" rx="9" ry="11" fill="#fff6dd" stroke="#c9b98a" stroke-width="2"/><path d="M11 13q2-4 5-5" fill="none" stroke="#e6d9b0" stroke-width="2" stroke-linecap="round"/><circle cx="19" cy="20" r="1.6" fill="#e6d9b0"/><circle cx="13" cy="23" r="1.2" fill="#e6d9b0"/></svg>`,
+  `<svg viewBox="0 0 32 32" width="44" height="44" aria-hidden="true"><circle cx="16" cy="13" r="7.5" fill="#ffd966"/><circle cx="13.3" cy="12" r="1.3" fill="#3a3a3a"/><circle cx="18.7" cy="12" r="1.3" fill="#3a3a3a"/><path d="M14.4 15h3.2L16 17.400z" fill="#f29b38"/><path d="M6 19l3.300 2.400 3.300-2.400 3.400 2.400 3.400-2.400 3.300 2.400 3.300-2.400v2a10 8 0 0 1-20 0z" fill="#fff6dd" stroke="#c9b98a" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
+  `<svg viewBox="0 0 32 32" width="44" height="44" aria-hidden="true"><circle cx="16" cy="18" r="10.500" fill="#ffd966"/><circle cx="12.400" cy="15.500" r="1.500" fill="#3a3a3a"/><circle cx="19.600" cy="15.500" r="1.500" fill="#3a3a3a"/><path d="M14 19h4l-2 3z" fill="#f29b38"/><path d="M6.500 19q-2.500 3 1 5M25.500 19q2.500 3-1 5" fill="none" stroke="#e9b93f" stroke-width="2.200" stroke-linecap="round"/><path d="M14 6.500q2-3 4 0" fill="none" stroke="#e9b93f" stroke-width="2" stroke-linecap="round"/></svg>`,
+  `<svg viewBox="0 0 32 32" width="44" height="44" aria-hidden="true"><ellipse cx="16" cy="20" rx="9.500" ry="10" fill="#b89b7a"/><ellipse cx="16" cy="24" rx="5.500" ry="5" fill="#e9dcc6"/><circle cx="12" cy="17.500" r="3.800" fill="#fff"/><circle cx="20" cy="17.500" r="3.800" fill="#fff"/><circle cx="12" cy="17.500" r="1.700" fill="#3a3a3a"/><circle cx="20" cy="17.500" r="1.700" fill="#3a3a3a"/><path d="M14.500 21h3L16 23.300z" fill="#f29b38"/><path d="M16 1.500L22.500 11h-13z" fill="#6a5acd"/><ellipse cx="16" cy="11" rx="10" ry="2.200" fill="#6a5acd"/><path d="M16 4.300l.7 1.400 1.500.2-1.100 1 .3 1.500-1.400-.7-1.400.7.300-1.500-1.100-1 1.500-.2z" fill="#f3cf7a"/></svg>`,
+];
+const PETNAME = ["一顆蛋", "剛破殼", "小跟班", "賢者貓頭鷹"];
+/* 四區各一種小怪，顏色跟著區域 */
+const FOE = [
+  c => `<svg viewBox="0 0 64 64" class="pic" aria-hidden="true"><path d="M8 46c0-16 10-34 24-34s24 18 24 34c0 6-10 9-24 9S8 52 8 46z" fill="${c}" stroke="#4a3526" stroke-width="2.500"/><path d="M32 12q3-6 8-5" fill="none" stroke="#4a3526" stroke-width="2.500" stroke-linecap="round"/><circle cx="41" cy="6.500" r="2.500" fill="${c}" stroke="#4a3526" stroke-width="2"/><ellipse cx="24" cy="36" rx="3.500" ry="4.500" fill="#3a2a1e"/><ellipse cx="40" cy="36" rx="3.500" ry="4.500" fill="#3a2a1e"/><circle cx="25" cy="34.500" r="1.200" fill="#fff"/><circle cx="41" cy="34.500" r="1.200" fill="#fff"/><path d="M27 45q5 4 10 0" fill="none" stroke="#3a2a1e" stroke-width="2.500" stroke-linecap="round"/><path d="M16 30q2-8 8-11" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/></svg>`,
+  c => `<svg viewBox="0 0 64 64" class="pic" aria-hidden="true"><path d="M14 30L3 20l14 2zM50 30l11-10-14 2z" fill="${c}" stroke="#4a3526" stroke-width="2.500" stroke-linejoin="round"/><circle cx="32" cy="34" r="20" fill="${c}" stroke="#4a3526" stroke-width="2.500"/><path d="M19 27l9 3M45 27l-9 3" stroke="#3a2a1e" stroke-width="2.500" stroke-linecap="round"/><circle cx="25" cy="34" r="3.200" fill="#3a2a1e"/><circle cx="39" cy="34" r="3.200" fill="#3a2a1e"/><path d="M23 43q9 6 18 0" fill="#fff6e6" stroke="#3a2a1e" stroke-width="2.500" stroke-linejoin="round"/><path d="M28 45v3M36 45v3" stroke="#3a2a1e" stroke-width="2"/></svg>`,
+  c => `<svg viewBox="0 0 64 64" class="pic" aria-hidden="true"><path d="M12 56V30a20 20 0 0 1 40 0v26l-6.700-5-6.600 5-6.700-5-6.700 5-6.600-5z" fill="${c}" stroke="#4a3526" stroke-width="2.500" stroke-linejoin="round"/><ellipse cx="25" cy="30" rx="4" ry="5.500" fill="#3a2a1e"/><ellipse cx="39" cy="30" rx="4" ry="5.500" fill="#3a2a1e"/><circle cx="26" cy="28" r="1.400" fill="#fff"/><circle cx="40" cy="28" r="1.400" fill="#fff"/><ellipse cx="32" cy="41" rx="3.500" ry="4" fill="#3a2a1e"/><path d="M17 26q2-9 9-12" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/></svg>`,
+  c => `<svg viewBox="0 0 64 64" class="pic" aria-hidden="true"><path d="M32 4v8" stroke="#4a3526" stroke-width="2.500" stroke-linecap="round"/><circle cx="32" cy="4.500" r="3" fill="#f3cf7a" stroke="#4a3526" stroke-width="2"/><rect x="4" y="30" width="9" height="18" rx="3" fill="${c}" stroke="#4a3526" stroke-width="2.500"/><rect x="51" y="30" width="9" height="18" rx="3" fill="${c}" stroke="#4a3526" stroke-width="2.500"/><rect x="12" y="12" width="40" height="44" rx="8" fill="${c}" stroke="#4a3526" stroke-width="2.500"/><rect x="19" y="22" width="10" height="9" rx="2" fill="#fff6e6" stroke="#3a2a1e" stroke-width="2"/><rect x="35" y="22" width="10" height="9" rx="2" fill="#fff6e6" stroke="#3a2a1e" stroke-width="2"/><circle cx="24" cy="26.500" r="2" fill="#3a2a1e"/><circle cx="40" cy="26.500" r="2" fill="#3a2a1e"/><path d="M22 42h20M27 38v8M32 38v8M37 38v8" stroke="#3a2a1e" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="17" r="1.500" fill="#3a2a1e"/><circle cx="47" cy="17" r="1.500" fill="#3a2a1e"/></svg>`,
+];
+/* 四區的小插圖 */
+const ZICO = [
+  `<svg viewBox="0 0 40 40" class="ico" aria-hidden="true"><path d="M5 20L20 7l15 13" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 19v14h22V19" fill="var(--z1)" stroke="currentColor" stroke-width="2.500" stroke-linejoin="round"/><rect x="17" y="24" width="6" height="9" fill="var(--panel)" stroke="currentColor" stroke-width="2"/><path d="M27 10V6h3v7" fill="none" stroke="currentColor" stroke-width="2"/></svg>`,
+  `<svg viewBox="0 0 40 40" class="ico" aria-hidden="true"><path d="M8 34V13M8 14h20l-4 5 4 5H8" fill="var(--z2)" stroke="currentColor" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/><path d="M4 34h32" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/><path d="M12 19h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+  `<svg viewBox="0 0 40 40" class="ico" aria-hidden="true"><path d="M13 5l8 12h-4l6 9H3l6-9H5z" fill="var(--z3)" stroke="currentColor" stroke-width="2.300" stroke-linejoin="round"/><path d="M13 26v8" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/><path d="M29 14l6 9h-3l4 6H22l4-6h-3z" fill="var(--z3)" stroke="currentColor" stroke-width="2.300" stroke-linejoin="round"/><path d="M29 29v5" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/></svg>`,
+  `<svg viewBox="0 0 40 40" class="ico" aria-hidden="true"><path d="M12 35V15h16v20" fill="var(--z4)" stroke="currentColor" stroke-width="2.500" stroke-linejoin="round"/><path d="M10 15V9h4v3h4V9h4v3h4V9h4v6z" fill="var(--z4)" stroke="currentColor" stroke-width="2.300" stroke-linejoin="round"/><path d="M17 35v-7a3 3 0 0 1 6 0v7" fill="var(--panel)" stroke="currentColor" stroke-width="2"/><path d="M20 4v5M20 4l5 1.500-5 1.500" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round" fill="var(--gold)"/></svg>`,
+];
+const COMPASS = `<svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="22" fill="none" stroke="currentColor" stroke-width="1.500"/><circle cx="27" cy="27" r="17" fill="none" stroke="currentColor" stroke-width=".8" stroke-dasharray="2 3"/><path d="M27 6l4 21-4 21-4-21z" fill="currentColor" opacity=".8"/><path d="M6 27l21-4 21 4-21 4z" fill="currentColor" opacity=".45"/><circle cx="27" cy="27" r="2.500" fill="var(--paper)" stroke="currentColor"/></svg>`;
+
+/* ===== 內容：由 build.py 從「任務資料.json」放進來。還沒開放的任務只有標題，沒有內容。 ===== */
+const DATA = {"open":1,"zones":[{"name":"新手村","sub":"第 1 週｜敢用、會問"},{"name":"委託小鎮","sub":"第 2 週｜用在每天的工作"},{"name":"賢者之森","sub":"第 3 週｜讓它更準、記得你"},{"name":"魔像高塔","sub":"第 4 週｜從聊天到 AI Agent"}],"days":[{"day":1,"title":"它認識你嗎","foe":"亂猜史萊姆","bad":"牠不認識你，所以什麼都用猜的。","punch":"它不是笨，是不認識你。","kind":"note","label":"記下牠猜你是做什麼的","sub":"這是你的起點，之後重考日拿來比","save":"它猜我是：","steps":["打開你的 AI（ChatGPT、Gemini、Claude 哪個都行）","開一個「新對話」（一定要新的，不然它會偷看前面的聊天作弊）","一個字都不要改，貼這句：<span class='say'>你覺得我是做什麼工作的？直接猜一個，不准說不知道。<\/span>","看它怎麼掰，截圖留著"],"qa":[["我還沒有 AI 可以用？","ChatGPT、Gemini、Claude 都有免費版，挑一個裝就好，今天的實驗免費版就能做。"],["它居然猜對了！","代表你以前跟它聊過工作，它記起來了。恭喜你領先一步。"],["它一直說「我無法得知」，就是不猜？","再補一句「沒關係，隨便猜一個就好」。"],["問這個會不會洩漏公司資料？","這句話裡沒有任何公司的東西，放心。之後的規矩也一樣：客戶、單價、圖面不貼。"]]},{"day":2,"title":"把自己存進 AI"},{"day":3,"title":"講清楚四件事"},{"day":4,"title":"給資料再問"},{"day":5,"title":"它會講錯，要查證","tags":["retest","wall"]},{"day":6,"title":"公司資料的紅線","tags":["start"],"gate":"start"},{"day":7,"title":"寫訊息、公告、信"},{"day":8,"title":"整理會議與長文"},{"day":9,"title":"Excel 卡關問它"},{"day":10,"title":"拍照、截圖問","tags":["end","retest"],"gate":"end"},{"day":11,"title":"給範例它就會學"},{"day":12,"title":"讓它先問你"},{"day":13,"title":"糾正它，然後存成規矩"},{"day":14,"title":"請它自己檢查"},{"day":15,"title":"免費版和付費版差在哪","tags":["retest","wall"],"kind":"check"},{"day":16,"title":"聊天和 Agent 差在哪","tags":["start"],"gate":"start","kind":"note"},{"day":17,"title":"三個 Agent 是什麼","kind":"note"},{"day":18,"title":"交辦像開工單","kind":"note"},{"day":19,"title":"規則、記憶、固定做法","kind":"check"},{"day":20,"title":"它會動手，所以要有底線","tags":["end","retest"],"gate":"end","kind":"note"}]};
+const OPEN = DATA.open;
+const ZC = ["--z1", "--z2", "--z3", "--z4"];
+const ZONES = DATA.zones.map((z, i) => ({name: z.name, sub: z.sub.replace("｜", "<br>"), c: ZC[i]}));
+const TAG = {start:"關卡開跑", end:"截止", wall:"作品牆", retest:"重考"};
+const RETEST = "重考日：開一個新對話，再問任務 1 那題「你覺得我是做什麼工作的？直接猜一個，不准說不知道。」跟任務 1 的截圖比一比。";
+const DAYS = DATA.days.map(d => ({t:d.title, foe:d.foe, bad:d.bad, punch:d.punch, steps:d.steps || [], qa:d.qa || [], label:d.label, sub:d.sub,
+  save:d.save || "", kind:d.kind, checkText:d.checkText, retest:d.retest, gate:d.gate, gateKey:d.gateKey, tags:d.tags, special:d.special}));
+
+/* ===== 狀態（只存在這支手機的瀏覽器裡） ===== */
+const KEY = "peipao-map-v1";
+let S = load();
+function load(){ try{ const j = JSON.parse(localStorage.getItem(KEY)); if(j && j.saved) return j; }catch(e){} return {saved:{}, g1:false, g2:false}; }
+function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const isDone = d => Object.prototype.hasOwnProperty.call(S.saved, d);
+const doneCount = () => Object.keys(S.saved).length;
+const spellCount = () => DAYS.filter((x,i) => isDone(i+1) && !x.kind).length;
+const zcol = zi => getComputedStyle(document.body).getPropertyValue(ZONES[zi].c).trim();
+
+/* ===== 頂部 ===== */
+function renderTop(){
+  const n = doneCount(), r = spellCount();
+  const stage = r >= 12 ? 3 : r >= 6 ? 2 : r >= 2 ? 1 : 0;
+  $("#avatar").innerHTML = PET[stage];
+  $("#lv").textContent = "等級 " + n;
+  $("#rank").innerHTML = "稱號：<b>" + (S.g2 ? "可以帶人" : S.g1 ? "上線作業" : "新人報到") + "</b>";
+  $("#pet").innerHTML = "夥伴：<b>" + PETNAME[stage] + "</b>（學會 " + r + " 句咒語）";
+  $("#barFill").style.width = (n / 20 * 100) + "%";
+  $("#barText").textContent = "已完成 " + n + " / 20 個任務";
+  $("#bookBtn").innerHTML = ICON.book(24) + "咒語書：我的 AI 說明書（" + r + " 句）";
+}
+
+/* ===== 地圖 ===== */
+function renderMap(){
+  const map = $("#map"), W = map.clientWidth || 380, cx = W / 2, amp = Math.min(108, W * 0.27);
+  let y = 6, html = "", pts = [];
+  ZONES.forEach((z, zi) => {
+    const top = y;
+    html += `<div class="zhead serif" style="top:${y}px">${ZICO[zi]}${z.name}<small>${z.sub}</small></div>`;
+    y += 134;
+    for(let k = 0; k < 5; k++){
+      const i = zi * 5 + k;
+      pts.push({x: cx + Math.sin(i * 1.05 + .4) * amp, y, zi});
+      y += 114;
+    }
+    html = `<div class="zone" style="top:${top - 4}px;height:${y - top - 26}px;background:var(${z.c})"></div>` + html;
+    if(zi < 3){ const gx = (cx + Math.sin((zi*5+4) * 1.05 + .4) * amp + cx + Math.sin((zi*5+5) * 1.05 + .4) * amp) / 2; html += `<div class="bridge" style="top:${y - 32}px;text-align:${gx > cx ? "left" : "right"};padding:0 22px">～ 往${ZONES[zi+1].name} ～</div>`; }
+    y += 34;
+  });
+  let segs = "";
+  for(let i = 0; i < 19; i++){
+    const a = pts[i], b = pts[i+1], my = (a.y + b.y) / 2;
+    const on = isDone(i+1) && isDone(i+2);
+    segs += `<path class="seg${on ? " on" : ""}" d="M${a.x},${a.y} C${a.x},${my} ${b.x},${my} ${b.x},${b.y}"/>`;
+  }
+  const stage = (() => { const r = spellCount(); return r >= 12 ? 3 : r >= 6 ? 2 : r >= 2 ? 1 : 0; })();
+  pts.forEach((p, i) => {
+    const d = i + 1, D = DAYS[i], z = ZONES[p.zi];
+    const locked = d > OPEN, done = isDone(d), today = d === OPEN;
+    const cls = ["node", "serif", done ? "done" : "", locked ? "lock" : "", today && !done ? "today" : "", D.gate ? "gate" : ""].join(" ");
+    const face = locked ? ICON.lock(24) : done ? ICON.flag(28) : d;
+    html += `<button class="${cls}" data-day="${d}" style="left:${p.x}px;top:${p.y}px;--zc:var(${z.c})" aria-label="任務 ${d} ${D.t}${locked ? "，迷霧還沒散開" : done ? "，已完成" : ""}"><span>${face}</span></button>`;
+    if(today) html += `<div class="here" style="left:${p.x}px;top:${p.y}px">${PET[stage].replace('width="44" height="44"','width="26" height="26"')}<b>你在這裡</b></div>`;
+    const left = p.x > cx + 8;
+    const lx = left ? p.x - 46 - 148 : p.x + 46;
+    html += `<div class="lab ${left ? "l" : ""} ${locked ? "dim" : ""}" style="left:${lx}px;top:${p.y}px"><small>任務 ${d}${locked ? "｜迷霧中" : ""}</small>${D.t}${D.tags ? `<span class="lt">${D.tags.map(t => `<i>${TAG[t]}</i>`).join("")}</span>` : ""}</div>`;
+  });
+  html += `<div class="end serif" style="top:${y - 26}px">走到這裡，你就結業了</div>`;
+  html += `<div class="compass" style="top:${pts[0].y - 30}px;${pts[0].x > cx ? "left:8px;right:auto" : ""}">${COMPASS}</div>`;
+  map.style.height = (y + 12) + "px";
+  map.innerHTML = `<svg class="route" viewBox="0 0 ${W} ${y + 12}" preserveAspectRatio="none">${segs}</svg>` + html;
+}
+
+/* ===== 抽屜 ===== */
+let openDay = 0;
+function openSheet(html){ $("#sheet").innerHTML = `<div class="grab"></div><button class="x" data-close aria-label="關閉">✕</button>` + html; $("#sheet").scrollTop = 0; $("#sheet").classList.add("show"); $("#veil").classList.add("show"); }
+function closeSheet(){ $("#sheet").classList.remove("show"); $("#veil").classList.remove("show"); openDay = 0; }
+function specialHtml(sp){ return sp ? `<div class="special"><h3>${sp.title}</h3><ul>${sp.items.map(x => `<li>${x}</li>`).join("")}</ul></div>` : ""; }
+
+function showDay(d, justTamed){
+  const zi = Math.floor((d-1)/5), D = DAYS[d-1], z = ZONES[zi], zc = `style="--zc:var(${z.c})"`;
+  openDay = d;
+  const chips = `<div class="chips" ${zc}><span class="chip">${z.name}</span><span class="chip plain">任務 ${d}</span>${(D.tags||[]).map(t => `<span class="chip plain">${TAG[t]}</span>`).join("")}</div>`;
+  if(d > OPEN){
+    openSheet(`${chips}<h2 class="serif">${D.t}</h2><div class="empty">${ICON.lock(30)}<br><b>迷霧還沒散開</b><br>課程走到第 ${d} 天的早上，這個任務就會出現。<br>先把前面走過的任務完成吧。</div>`);
+    return;
+  }
+  const done = isDone(d);
+  const foe = `<div class="foe ${justTamed ? "tamed" : ""}" ${zc}>${FOE[zi](zcol(zi))}<div><b class="serif">${D.foe}</b><span>${D.bad}</span><br><em>${done ? "已收服，現在是你的幫手" : "學會今天的咒語就能收服牠"}</em></div></div>`;
+  let body = "";
+  if(D.steps.length){
+    body += `<div class="sec"><h3>任務步驟（5 分鐘）</h3><ol>${D.steps.map(s => `<li>${s}</li>`).join("")}</ol></div>`;
+    if(D.qa.length) body += `<details class="qa"><summary>卡住看這裡（${D.qa.length} 題）</summary>${D.qa.map(q => `<p><b>Q：${q[0]}</b>A：${q[1]}</p>`).join("")}</details>`;
+  }
+  if(D.retest){
+    const g = S.saved[1] ? `<br>你在任務 1 記的是：「${esc(S.saved[1])}」` : "";
+    body += `<div class="sec"><h3>重考</h3>${RETEST}${g}</div>`;
+  }
+  body += specialHtml(D.special);
+  let save = "";
+  if(D.kind === "check"){
+    save = `<div class="save"><button class="big" data-save="check">${done ? "已完成 ✓" : D.checkText}</button></div>`;
+  }else{
+    const val = done ? S.saved[d] : D.save;
+    const lab = D.label || "今天學會的咒語";
+    const sub = D.sub || (D.kind ? "這一則是你自己的冒險紀錄" : "就是「今天存這一句」，可以改成自己的話，也可以照抄");
+    save = `<div class="save"><label for="saveBox" class="serif">${lab}<small>${sub}</small></label>
+      <textarea id="saveBox" placeholder="用自己的話寫一句就好">${esc(val)}</textarea>
+      <div class="hint">${D.kind ? "存下去會記在咒語書後面的「冒險紀錄」。" : "存下去會收進咒語書（我的 AI 說明書）。"}</div>
+      <button class="big" data-save="text">${done ? "改好了，再存一次" : (D.kind ? "記下來，完成任務" : "唸出咒語，收服牠")}</button>
+      ${done ? `<p class="okline">這個任務已經完成 ✓</p>` : ""}</div>`;
+  }
+  let gate = "";
+  if(D.gateKey){
+    const on = S[D.gateKey];
+    gate = `<div class="save"><button class="big ghost" data-gate="${D.gateKey}">${on ? "已交件 ✓（再按一次取消）" : "我已經在群組交了三樣"}</button></div>`;
+  }
+  openSheet(`${chips}<h2 class="serif">${D.t}</h2><p class="punch">${D.punch}</p>${foe}${body}${save}${gate}`);
+}
+
+function showBook(){
+  const rules = [], notes = [];
+  DAYS.forEach((D, i) => { const d = i + 1; if(!isDone(d) || D.kind === "check") return; (D.kind ? notes : rules).push([d, D.t, S.saved[d]]); });
+  const li = a => a.map(r => `<li><small>任務 ${r[0]}｜${r[1]}</small>${esc(r[2]).replace(/\n/g, "<br>")}</li>`).join("");
+  let h = `<div class="chips"><span class="chip plain">咒語書＝我的 AI 說明書</span></div><h2 class="serif">學會的咒語（${rules.length} 句）</h2>
+    <p class="punch">一鍵複製，貼進你的 AI 的設定；沒有設定功能的，每次開新對話先貼。</p>`;
+  h += rules.length ? `<ul class="booklist">${li(rules)}</ul>` : `<div class="empty">還沒有咒語。<br>完成一個任務，這裡就多一句。</div>`;
+  h += `<button class="big" id="copyBtn" ${rules.length ? "" : "disabled"}>一鍵複製全部咒語</button>`;
+  if(notes.length) h += `<h2 class="serif" style="margin-top:22px">冒險紀錄</h2><ul class="booklist">${li(notes)}</ul>`;
+  h += `<p class="hint" style="margin-top:14px">這些內容只存在這支手機的瀏覽器裡。換手機或清除瀏覽資料會不見，重要的先複製出來留著。</p>`;
+  openSheet(h);
+}
+
+/* ===== 小效果 ===== */
+function toast(t){ const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 1800); }
+function burst(x, y){
+  const cs = ["--z1","--z2","--z3","--z4","--gold"];
+  for(let i = 0; i < 18; i++){
+    const s = document.createElement("i"), a = Math.PI * 2 * i / 18, r = 60 + Math.random() * 60;
+    s.className = "spark"; s.style.left = x + "px"; s.style.top = y + "px";
+    s.style.background = `var(${cs[i % cs.length]})`;
+    s.style.setProperty("--dx", Math.cos(a) * r + "px"); s.style.setProperty("--dy", Math.sin(a) * r + "px");
+    document.body.appendChild(s); setTimeout(() => s.remove(), 950);
+  }
+}
+function copyText(t){
+  const fallback = () => { const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); let ok = false; try{ ok = document.execCommand("copy"); }catch(e){} ta.remove(); return ok; };
+  if(navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(() => true, fallback);
+  return Promise.resolve(fallback());
+}
+function refresh(){ persist(); renderTop(); renderMap(); }
+
+/* ===== 事件 ===== */
+$("#map").addEventListener("click", e => { const b = e.target.closest(".node"); if(b) showDay(+b.dataset.day); });
+$("#veil").addEventListener("click", closeSheet);
+$("#bookBtn").addEventListener("click", showBook);
+$("#sheet").addEventListener("click", e => {
+  if(e.target.closest("[data-close]")) return closeSheet();
+  const sv = e.target.closest("[data-save]");
+  if(sv){
+    const d = openDay, first = !isDone(d);
+    let text = "✓";
+    if(sv.dataset.save === "text"){
+      text = $("#saveBox").value.trim();
+      if(!text){ toast("先寫一句，照抄預設的也可以"); $("#saveBox").focus(); return; }
+    }
+    S.saved[d] = text;
+    const r = sv.getBoundingClientRect();
+    refresh(); showDay(d, first);
+    if(first){ burst(r.left + r.width / 2, r.top); toast("收服了「" + DAYS[d-1].foe + "」！等級 " + doneCount()); } else toast("已更新");
+    return;
+  }
+  const g = e.target.closest("[data-gate]");
+  if(g){ const k = g.dataset.gate, d = openDay; S[k] = !S[k]; refresh(); showDay(d); if(S[k]){ const r = g.getBoundingClientRect(); burst(r.left + r.width / 2, r.top); toast(k === "g1" ? "稱號升級：上線作業" : "稱號升級：可以帶人"); } return; }
+  if(e.target.closest("#copyBtn")){
+    const t = DAYS.map((D, i) => (!D.kind && isDone(i+1)) ? S.saved[i+1] : null).filter(Boolean).join("\n");
+    copyText(t).then(ok => toast(ok ? "已複製，去貼進你的 AI 吧" : "複製失敗，請長按文字自己複製"));
+  }
+});
+document.addEventListener("keydown", e => { if(e.key === "Escape") closeSheet(); });
+window.addEventListener("resize", renderMap);
+renderTop(); renderMap();
+</script>
+</body>
+</html>
