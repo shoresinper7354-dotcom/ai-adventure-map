@@ -6,39 +6,40 @@
 <meta name="robots" content="noindex,nofollow">
 <title>AI 冒險地圖</title>
 <style>
-/* 羊皮紙地圖（設計稿 v2 的 A 版定案） */
+/* 羊皮紙地圖 v2：外觀沿用 v1，最小字 15px、可點的東西至少 48px 高 */
 :root{
-  --bg:#d9c9a3; --bg2:#c9b78d; --paper:#f4e8cb; --paper2:#eadbb6; --panel:#fbf3df; --ink:#4a3526; --muted:#8a7355; --line:#d2bf93;
+  --bg:#d9c9a3; --bg2:#c9b78d; --paper:#f4e8cb; --paper2:#eadbb6; --panel:#fbf3df; --ink:#4a3526; --muted:#7d6648; --line:#d2bf93;
   --path:#b79f72; --path-on:#a4473a; --accent:#a4473a; --accent-ink:#fff6e6; --accent-deep:#743026; --gold:#c39a3f;
-  --node:#fbf3df; --node-edge:#b9a273; --lock:#e3d5b1; --lock-ink:#b3a07a; --fog:rgba(244,232,203,.0);
+  --node:#fbf3df; --node-edge:#b9a273; --lock:#e3d5b1; --lock-ink:#a8946c;
   --z1:#9dbb86; --z2:#e2ab70; --z3:#74ab9d; --z4:#a593cb;
-  --glow:0 0 0 rgba(0,0,0,0); --shadow:0 10px 26px rgba(74,53,38,.22); --star:none;
+  --shadow:0 10px 26px rgba(74,53,38,.22); --warn-bg:#f8dfd3;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
-body{background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);
-  font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;min-height:100vh;line-height:1.6;transition:background .3s,color .3s}
+body{background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);font-size:16px;
+  font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;min-height:100vh;line-height:1.6}
 .serif{font-family:"Songti TC","Noto Serif TC","PMingLiU",serif}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-.wrap{max-width:460px;margin:0 auto;padding:0 14px 120px;position:relative}
+input,textarea{font:inherit;color:inherit}
+.wrap{max-width:460px;margin:0 auto;padding:0 14px 130px;position:relative}
 
-
-/* 頂部：冒險者卡 */
-.top{position:sticky;top:0;z-index:20;padding:10px 0 8px;background:linear-gradient(180deg,var(--bg) 80%,transparent)}
-.card{background:var(--panel);border-radius:20px;box-shadow:var(--shadow);padding:12px 14px;border:2px solid var(--gold);outline:1px solid var(--gold);outline-offset:-6px}
+/* 頂部：紅線一行＋冒險者卡 */
+.top{position:sticky;top:0;z-index:20;padding:6px 0 8px;background:linear-gradient(180deg,var(--bg) 84%,transparent)}
+.redline{font-size:15px;line-height:1.4;text-align:center;color:var(--accent-deep);opacity:.78;font-weight:700;padding:0 4px 6px}
+.card{background:var(--panel);border-radius:20px;box-shadow:var(--shadow);padding:10px 14px;border:2px solid var(--gold);outline:1px solid var(--gold);outline-offset:-6px}
 .hero{display:flex;gap:12px;align-items:center}
-.avatar{width:60px;height:60px;border-radius:50%;background:var(--paper2);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;flex:none}
+.avatar{width:52px;height:52px;border-radius:50%;background:var(--paper2);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;flex:none}
+.avatar svg{width:40px;height:40px}
 .title{font-size:20px;font-weight:900;letter-spacing:1px;line-height:1.2}
-.sub{display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
-.lv{font-weight:900;font-size:13px;padding:2px 10px;border-radius:999px;background:var(--accent);color:var(--accent-ink)}
+.sub{font-size:15px;color:var(--muted);margin-top:2px}
 .sub b{color:var(--ink)}
-.bar{height:12px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:10px;border:1px solid var(--gold)}
+.bar{height:12px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:8px;border:1px solid var(--gold)}
 .bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--z1),var(--z2),var(--z3),var(--z4));transition:width .5s}
-.barlabel{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+.barlabel{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 12px;font-size:15px;color:var(--muted);margin-top:4px;line-height:1.4}
+.barlabel b{color:var(--ink)}
 
 /* 地圖 */
 .mapframe{margin-top:8px;padding:10px;border-radius:26px;background:var(--paper);border:3px double var(--gold);box-shadow:var(--shadow);position:relative;overflow:hidden}
-.mapframe:before{content:"";position:absolute;inset:0;background-image:var(--star);pointer-events:none;opacity:.8}
 .mapframe:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 60px rgba(74,53,38,.25)}
 .grain{position:absolute;inset:0;width:100%;height:100%;opacity:.18;pointer-events:none;mix-blend-mode:multiply}
 .map{position:relative}
@@ -46,101 +47,136 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .seg{fill:none;stroke:var(--path);stroke-width:6;stroke-linecap:round;stroke-dasharray:2 14}
 .seg.on{stroke:var(--path-on);stroke-dasharray:14 10}
 .zone{position:absolute;left:0;right:0;border-radius:22px;opacity:.3}
-.zhead{position:absolute;left:8px;right:8px;height:58px;display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:14px;
+.zhead{position:absolute;left:8px;right:8px;min-height:58px;display:flex;align-items:center;gap:10px;padding:6px 12px;border-radius:14px;
   background:var(--panel);border:1.5px solid var(--gold);font-weight:900;font-size:18px;letter-spacing:1px}
 .zhead .ico{width:40px;height:40px;flex:none}
-.zhead small{font-weight:600;color:var(--muted);font-size:11px;margin-left:auto;letter-spacing:0;text-align:right;line-height:1.3;font-family:-apple-system,"PingFang TC",sans-serif}
+.zhead span{white-space:nowrap}
+.zhead small{font-weight:600;color:var(--muted);font-size:15px;margin-left:auto;min-width:0;letter-spacing:0;text-align:right;line-height:1.3;font-family:-apple-system,"PingFang TC",sans-serif}
 .node{position:absolute;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;
   background:var(--node);border:3px solid var(--zc);box-shadow:0 6px 0 var(--node-edge),inset 0 0 0 4px var(--node),inset 0 0 0 5.5px var(--zc);
   font-size:24px;font-weight:900;display:flex;align-items:center;justify-content:center;transition:transform .12s,box-shadow .12s}
 .node:hover{transform:translateY(-2px)}
 .node:active{transform:translateY(4px)}
+.node>span{display:flex;align-items:center;justify-content:center}
 .node.done{background:var(--zc);color:#2c2118;box-shadow:0 6px 0 var(--node-edge),inset 0 0 0 4px var(--zc),inset 0 0 0 5.5px rgba(255,255,255,.75)}
 .node.lock{background:var(--lock);border-color:var(--lock-ink);border-style:dashed;color:var(--lock-ink);box-shadow:none}
-.node.today{animation:pulse 1.6s infinite}
-.node.gate{border-radius:20px;transform:rotate(45deg);width:62px;height:62px;margin:-31px 0 0 -31px}
-.node.gate>span{transform:rotate(-45deg);display:flex}
-.node.gate:hover{transform:rotate(45deg) scale(1.05)}
-.node>span{display:flex;align-items:center;justify-content:center}
-@keyframes pulse{0%,100%{outline:0 solid var(--zc);outline-offset:0}50%{outline:4px solid transparent;outline-offset:10px}}
-.node.today{outline:3px solid var(--zc);outline-offset:4px}
-.here{position:absolute;transform:translate(-50%,-100%);margin-top:-42px;display:flex;align-items:center;gap:2px;pointer-events:none;animation:bob 1.2s infinite}
-.here b{background:var(--accent);color:var(--accent-ink);font-size:12px;padding:2px 10px;border-radius:999px;white-space:nowrap}
-@keyframes bob{0%,100%{margin-top:-42px}50%{margin-top:-48px}}
-.lab{position:absolute;width:148px;font-size:13px;font-weight:800;line-height:1.35;transform:translateY(-50%);pointer-events:none}
-.lab small{display:block;font-weight:700;color:var(--muted);font-size:11px}
+/* 頭目日：大一號、金邊、頭上一頂皇冠 */
+.node.boss{width:84px;height:84px;margin:-42px 0 0 -42px;font-size:30px;border-width:4px;
+  box-shadow:0 0 0 3px var(--gold),0 7px 0 3px var(--node-edge),inset 0 0 0 4px var(--node),inset 0 0 0 5.5px var(--zc)}
+.node.boss.done{box-shadow:0 0 0 3px var(--gold),0 7px 0 3px var(--node-edge),inset 0 0 0 4px var(--zc),inset 0 0 0 5.5px rgba(255,255,255,.75)}
+.node.boss.lock{box-shadow:0 0 0 3px var(--line)}
+.node .crown{position:absolute;left:50%;top:-27px;transform:translateX(-50%);width:44px;height:28px;display:block;pointer-events:none}
+.node.lock .crown{opacity:.6;filter:grayscale(.55)}
+.node.today{outline:3px solid var(--zc);outline-offset:4px;animation:pulse 1.6s infinite}
+.node.boss.today{outline-offset:7px}
+@keyframes pulse{0%,100%{outline-color:var(--zc)}50%{outline-color:transparent}}
+.here{position:absolute;transform:translate(-50%,-100%);pointer-events:none}
+.here div{display:flex;align-items:center;gap:2px;animation:bob 1.2s infinite}
+.here b{background:var(--accent);color:var(--accent-ink);font-size:15px;padding:2px 10px;border-radius:999px;white-space:nowrap}
+@keyframes bob{0%,100%{transform:none}50%{transform:translateY(-6px)}}
+.lab{position:absolute;font-size:15px;font-weight:800;line-height:1.35;transform:translateY(-50%);pointer-events:none;overflow-wrap:anywhere}
+.lab small{display:block;font-weight:700;color:var(--muted);font-size:15px}
 .lab.l{text-align:right}
 .lab.dim{color:var(--muted)}
-.lt{display:flex;gap:3px;margin-top:3px;flex-wrap:wrap}
-.lab.l .lt{justify-content:flex-end}
-.lt i{font-style:normal;background:var(--ink);color:var(--paper);border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800}
-.bridge{position:absolute;left:0;right:0;text-align:center;font-size:12px;color:var(--muted);letter-spacing:4px}
-.end{position:absolute;left:0;right:0;text-align:center;font-size:14px;font-weight:900;color:var(--accent)}
+.bridge{position:absolute;left:0;right:0;text-align:center;font-size:15px;color:var(--muted);letter-spacing:3px}
+.end{position:absolute;left:0;right:0;text-align:center;font-size:16px;font-weight:900;color:var(--accent)}
 .compass{position:absolute;right:10px;width:54px;height:54px;opacity:.55;pointer-events:none}
 
-/* 底部按鈕 */
+/* 底部：一顆主鈕＋旁邊的說明書入口 */
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
   background:linear-gradient(0deg,var(--bg2) 70%,transparent);display:flex;justify-content:center}
-.big{min-height:58px;width:100%;max-width:432px;border-radius:16px;background:var(--accent);color:var(--accent-ink);border:2px solid var(--gold);
-  font-size:17px;font-weight:900;box-shadow:0 6px 0 var(--accent-deep);display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,box-shadow .12s}
+.dockin{display:flex;gap:10px;width:100%;max-width:432px}
+.big{min-height:58px;width:100%;border-radius:16px;background:var(--accent);color:var(--accent-ink);border:2px solid var(--gold);padding:6px 12px;
+  font-size:17px;font-weight:900;line-height:1.3;box-shadow:0 6px 0 var(--accent-deep);display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,box-shadow .12s}
 .big:hover{filter:brightness(1.07)}
 .big:active{transform:translateY(4px);box-shadow:0 2px 0 var(--accent-deep)}
 .big.ghost{background:var(--paper);color:var(--ink);box-shadow:0 6px 0 var(--line)}
-.big[disabled]{opacity:.45;pointer-events:none}
+.big.ghost:active{box-shadow:0 2px 0 var(--line)}
+.big.ok{background:var(--z1);color:#2c2118}
+.dock .big{flex:1;width:auto;min-width:0}
+.dock .big.side{flex:none;font-size:16px;padding:6px 14px}
 
-/* 抽屜：任務卷軸 */
+/* 抽屜：任務卡 */
 .veil{position:fixed;inset:0;z-index:40;background:rgba(30,20,12,.5);opacity:0;pointer-events:none;transition:opacity .2s}
 .veil.show{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;max-width:460px;margin:0 auto;max-height:88vh;overflow:auto;
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;max-width:460px;margin:0 auto;max-height:88vh;overflow:auto;overscroll-behavior:contain;
   background:var(--panel);border-radius:26px 26px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));border-top:3px double var(--gold);
   transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.9,.3,1);box-shadow:0 -10px 40px rgba(0,0,0,.3)}
 .sheet.show{transform:none}
 .grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 10px}
-.x{position:absolute;right:12px;top:12px;width:48px;height:48px;border-radius:50%;background:var(--paper2);font-size:20px;font-weight:900;border:1.5px solid var(--line)}
+.x{position:sticky;top:0;float:right;z-index:3;margin:0 -6px 0 8px;width:48px;height:48px;border-radius:50%;background:var(--paper2);font-size:20px;font-weight:900;border:1.5px solid var(--line)}
 .x:hover{border-color:var(--accent)}
-.chips{display:flex;gap:6px;flex-wrap:wrap;padding-right:56px}
-.chip{font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--zc,var(--line));color:#2c2118}
+.chips{display:flex;gap:6px;flex-wrap:wrap;min-height:48px;align-items:center}
+.chip{font-size:15px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--zc,var(--line));color:#2c2118}
 .chip.plain{background:var(--paper2);color:var(--ink)}
 .sheet h2{font-size:23px;margin:10px 0 2px;line-height:1.3;letter-spacing:1px}
-.punch{font-size:15px;color:var(--muted);margin:0 0 10px}
+.punch{font-size:16px;color:var(--muted);margin:0 0 10px}
 .foe{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--paper2);border:1.5px dashed var(--zc)}
 .foe .pic{width:72px;height:72px;flex:none}
-.foe.tamed .pic{animation:hop .9s ease}
-@keyframes hop{0%,100%{transform:none}30%{transform:translateY(-10px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}}
 .foe b{display:block;font-size:17px}
-.foe span{font-size:13px;color:var(--muted)}
-.foe em{font-style:normal;font-weight:900;color:var(--accent);font-size:13px}
+.foe span{display:block;font-size:15px;color:var(--muted)}
+.foe em{display:block;font-style:normal;font-weight:900;color:var(--accent);font-size:15px}
+.redbig{display:flex;gap:10px;align-items:center;margin-top:12px;padding:12px 14px;border-radius:16px;border:2px solid var(--accent);background:var(--warn-bg);
+  color:var(--accent-deep);font-size:19px;font-weight:900;line-height:1.4}
+.redbig svg{flex:none}
 .sec{margin-top:12px;padding:14px;border-radius:16px;background:var(--paper2)}
-.sec h3{margin:0 0 6px;font-size:15px}
-.sec ol{margin:0;padding-left:22px}
-.sec li{margin:6px 0}
-.sec .say{display:block;margin:6px 0;padding:8px 10px;border-radius:10px;background:var(--panel);font-weight:700;border-left:4px solid var(--gold)}
-.sample{font-size:12px;color:var(--muted);margin-top:8px}
+.sec h3{margin:0 0 6px;font-size:16px}
+.sec ol,.sec ul{margin:0;padding-left:22px}
+.sec li{margin:8px 0}
+.sec p{margin:6px 0 0}
+.say{display:flex;gap:8px;align-items:center;margin:8px 0;padding:8px 8px 8px 12px;border-radius:12px;background:var(--panel);border-left:4px solid var(--gold)}
+.say.long{flex-direction:column;align-items:stretch;padding:10px}
+.saytext{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
+.copy{flex:none;min-height:48px;padding:0 12px;border-radius:12px;background:var(--paper);border:2px solid var(--gold);font-size:15px;font-weight:900;
+  box-shadow:0 3px 0 var(--line);white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px}
+.copy:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.copy.ok{background:var(--z1);border-color:var(--z1)}
+.note{font-size:15px;color:var(--muted)}
+.tip{font-size:15px;color:var(--muted);margin:8px 0 0}
+.jobbox,.notebox{margin:8px 0}
+.notebox{margin-top:14px}
+.jobbox label,.notebox label{display:block;font-weight:900;font-size:16px;margin-bottom:4px}
+.jobbox label small,.notebox label small{display:block;font-weight:600;color:var(--muted);font-size:15px}
+.jobbox input,.notebox input{width:100%;min-height:52px;border-radius:14px;border:2px solid var(--gold);background:var(--paper);padding:10px 12px;font-size:17px}
+textarea{width:100%;min-height:110px;border-radius:14px;border:2px solid var(--gold);background:var(--paper);padding:12px;resize:vertical;font-size:17px;display:block}
+input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.jobbox input.need{border-color:var(--accent);background:var(--warn-bg)}
+.jobbox input.flash{animation:flash 1.2s ease 1}
+@keyframes flash{0%,40%,80%{box-shadow:0 0 0 7px rgba(164,71,58,.55)}20%,60%,100%{box-shadow:0 0 0 0 rgba(164,71,58,0)}}
+.jobhint{font-size:15px;font-weight:900;color:var(--accent)}
 details.qa{margin-top:12px;border-radius:16px;background:var(--paper2);padding:0 14px}
 details.qa summary{min-height:56px;display:flex;align-items:center;font-weight:800;cursor:pointer}
 details.qa p{margin:0 0 12px}
 details.qa p b{display:block}
 details.how{margin:8px 0 0;background:var(--panel);border:1.5px solid var(--line)}
-.special{margin-top:12px;padding:14px;border-radius:16px;border:2px solid var(--gold);background:var(--panel)}
-.special h3{margin:0 0 6px;font-size:15px}
-.special ul{margin:0;padding-left:20px}
-.save{margin-top:16px}
-.save label{font-weight:900;font-size:16px;display:block;margin-bottom:2px}
-.save label small{display:block;font-weight:600;color:var(--muted);font-size:12px;font-family:-apple-system,"PingFang TC",sans-serif}
-.save textarea{width:100%;min-height:96px;border-radius:14px;border:2px solid var(--gold);background:var(--paper);color:var(--ink);font:inherit;padding:12px;resize:vertical;margin-top:6px}
-.save textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
-.hint{font-size:12px;color:var(--muted);margin:6px 2px 12px}
-.okline{margin:10px 0 0;font-weight:800;color:var(--accent)}
+.save{margin-top:18px}
+.save .big+.big{margin-top:14px}
+.donecard{text-align:center}
+.donecard h2{font-size:27px;margin-top:6px;padding-left:50px}
+.petbig{width:124px;height:124px;border-radius:50%;background:var(--paper2);border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;margin:10px auto 6px}
+.petbig svg{width:96px;height:96px}
+.petmsg{margin:0;font-weight:900;font-size:17px}
+.tamed{margin:2px 0 0;font-size:15px;color:var(--muted)}
+.donecard .sec{text-align:left}
 .booklist{list-style:none;padding:0;margin:10px 0}
 .booklist li{padding:12px;border-radius:12px;background:var(--paper2);margin-bottom:8px;border-left:4px solid var(--gold)}
-.booklist small{display:block;color:var(--muted);font-size:12px;font-weight:700}
+.booklist li.todo{border-left-style:dashed}
+.who{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--muted);margin-bottom:4px;min-height:34px}
+.who .pic{width:34px;height:34px;flex:none}
+.who b{color:var(--ink)}
+.who em{font-style:normal;margin-left:auto;font-weight:900;color:var(--accent);white-space:nowrap}
+.todo .who em{color:var(--muted)}
+.bt{font-weight:700;overflow-wrap:anywhere}
+.rowbtn{display:flex;gap:8px;flex-wrap:wrap}
+.mini{min-height:48px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--panel);font-size:15px;font-weight:800;margin-top:8px}
+.mini.strong{border-color:var(--gold);background:var(--paper)}
+.booklist .copy{margin-top:8px;width:100%}
+.hint{font-size:15px;color:var(--muted);margin:10px 2px}
 .empty{padding:22px;text-align:center;color:var(--muted);background:var(--paper2);border-radius:16px;margin:10px 0}
-.toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);z-index:60;background:var(--ink);color:var(--paper);
-  padding:10px 18px;border-radius:999px;font-weight:800;font-size:14px;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);z-index:60;background:var(--ink);color:var(--paper);
+  padding:10px 18px;border-radius:999px;font-weight:800;font-size:15px;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.spark{position:fixed;z-index:70;width:10px;height:10px;pointer-events:none;animation:fly .9s ease-out forwards;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
-@keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.2) rotate(180deg);opacity:0}}
-.foot{text-align:center;font-size:12px;color:var(--muted);margin-top:16px}
+.foot{text-align:center;font-size:15px;color:var(--muted);margin-top:16px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -148,39 +184,39 @@ details.how{margin:8px 0 0;background:var(--panel);border:1.5px solid var(--line
 <div class="wrap">
 
   <div class="top">
+    <div class="redline" id="redline"></div>
     <div class="card">
       <div class="hero">
         <div class="avatar" id="avatar"></div>
         <div style="flex:1;min-width:0">
           <div class="title serif">AI 冒險地圖</div>
-          <div class="sub"><span class="lv" id="lv"></span><span id="rank"></span></div>
           <div class="sub" id="pet"></div>
         </div>
       </div>
       <div class="bar"><i id="barFill"></i></div>
-      <div class="barlabel"><span id="barText"></span><span>只存在這支手機，別人看不到</span></div>
+      <div class="barlabel"><b id="barText"></b><span>只存在這支手機，別人看不到</span></div>
     </div>
   </div>
 
   <details class="qa how">
-    <summary>第一次來？怎麼玩（30 秒看完）</summary>
-    <p><b>一天一個任務</b>跟著課程走，每天早上多開一個。點地圖上的圓鈕就能看今天要做什麼，大約 5 分鐘。</p>
-    <p><b>學會一句咒語</b>每個任務最後有一句話讓你存下來，可以照抄，也可以改成自己的。存了就收服當天的小怪，任務完成。</p>
-    <p><b>咒語書就是你的 AI 說明書</b>存過的句子都在最下面的咒語書，一鍵複製，貼進你自己的 AI。</p>
-    <p><b>沒有輸贏</b>沒有血量、沒有排名、沒有期限。進度只存在你這支手機，別人看不到。</p>
+    <summary>第一次來？怎麼玩</summary>
+    <p>每天一個任務，大約 5 分鐘。</p>
+    <p>做完按存，句子會收進「我的 AI 說明書」。</p>
+    <p>每 5 天把整本貼進你的 AI。</p>
+    <p>沒有輸贏、沒有排名，進度只在這支手機。</p>
   </details>
 
   <div class="mapframe">
     <svg class="grain" aria-hidden="true"><filter id="pn"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .33  0 0 0 0 .2  0 0 0 .9 0"/></filter><rect width="100%" height="100%" filter="url(#pn)"/></svg>
     <div class="map" id="map"></div>
   </div>
-  <div class="foot">沒有血量、沒有排名、沒有期限。走過的任務隨時可以回頭補。</div>
+  <div class="foot">走過的任務隨時可以回頭補。</div>
 </div>
 
-<div class="dock"><button class="big" id="bookBtn"></button></div>
+<div class="dock"><div class="dockin"><button class="big" id="mainBtn"></button><button class="big ghost side" id="bookBtn" aria-label="打開我的 AI 說明書"></button></div></div>
 <div class="veil" id="veil"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 /* ===== 自己畫的圖示、夥伴、小怪（不靠表情符號字型，不用任何遊戲的圖） ===== */
@@ -212,58 +248,108 @@ const ZICO = [
   `<svg viewBox="0 0 40 40" class="ico" aria-hidden="true"><path d="M12 35V15h16v20" fill="var(--z4)" stroke="currentColor" stroke-width="2.500" stroke-linejoin="round"/><path d="M10 15V9h4v3h4V9h4v3h4V9h4v6z" fill="var(--z4)" stroke="currentColor" stroke-width="2.300" stroke-linejoin="round"/><path d="M17 35v-7a3 3 0 0 1 6 0v7" fill="var(--panel)" stroke="currentColor" stroke-width="2"/><path d="M20 4v5M20 4l5 1.500-5 1.500" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round" fill="var(--gold)"/></svg>`,
 ];
 const COMPASS = `<svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="22" fill="none" stroke="currentColor" stroke-width="1.500"/><circle cx="27" cy="27" r="17" fill="none" stroke="currentColor" stroke-width=".8" stroke-dasharray="2 3"/><path d="M27 6l4 21-4 21-4-21z" fill="currentColor" opacity=".8"/><path d="M6 27l21-4 21 4-21 4z" fill="currentColor" opacity=".45"/><circle cx="27" cy="27" r="2.500" fill="var(--paper)" stroke="currentColor"/></svg>`;
+ICON.copy = w => SV('<rect x="8" y="8" width="12" height="12" rx="2.500"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>', w);
+ICON.warn = w => SV('<path d="M12 3.500l9.500 16.500h-19z"/><path d="M12 10v4.500"/><path d="M12 17.600v.2"/>', w);
+const CROWN = `<svg class="crown" viewBox="0 0 44 28" aria-hidden="true"><path d="M5 24L3 8l10 7 9-12 9 12 10-7-2 16z" fill="#e3b94b" stroke="#4a3526" stroke-width="2.200" stroke-linejoin="round"/><path d="M9 20h26" stroke="#4a3526" stroke-width="1.600" stroke-linecap="round" opacity=".5"/><circle cx="22" cy="4" r="2.600" fill="#fff0bf" stroke="#4a3526" stroke-width="1.500"/></svg>`;
 
-/* ===== 內容：由 build.py 從「任務資料.json」放進來。還沒開放的任務只有標題，沒有內容。 ===== */
-const DATA = {"open":2,"zones":[{"name":"新手村","sub":"第 1 週｜敢用、會問"},{"name":"委託小鎮","sub":"第 2 週｜用在每天的工作"},{"name":"賢者之森","sub":"第 3 週｜讓它更準、記得你"},{"name":"魔像高塔","sub":"第 4 週｜從聊天到 AI Agent"}],"days":[{"day":1,"title":"它認識你嗎","foe":"亂猜史萊姆","bad":"牠不認識你，所以什麼都用猜的。","punch":"它不是笨，是不認識你。","kind":"note","label":"記下牠猜你是做什麼的","sub":"這是你的起點，之後重考日拿來比","save":"它猜我是：","steps":["打開你的 AI（ChatGPT、Gemini、Claude 哪個都行）","開一個「新對話」（一定要新的，不然它會偷看前面的聊天作弊）","一個字都不要改，貼這句：<span class='say'>你覺得我是做什麼工作的？直接猜一個，不准說不知道。<\/span>","看它怎麼掰，截圖留著"],"qa":[["我還沒有 AI 可以用？","ChatGPT、Gemini、Claude 都有免費版，挑一個裝就好，今天的實驗免費版就能做。"],["它居然猜對了！","代表你以前跟它聊過工作，它記起來了。恭喜你領先一步。"],["它一直說「我無法得知」，就是不猜？","再補一句「沒關係，隨便猜一個就好」。"],["問這個會不會洩漏公司資料？","這句話裡沒有任何公司的東西，放心。之後的規矩也一樣：客戶、單價、圖面不貼。"]]},{"day":2,"title":"把自己存進 AI","foe":"失憶史萊姆","bad":"牠每次見面都忘記你是誰。","punch":"新人報到要給交接單，AI 也要一張。","save":"我在【哪種產業】的【部門】當【職務】，每天主要在做【兩三件事】。請用繁體中文、白話回答，先講結論。","steps":["把下面那句的【】換成你自己的，先打在手機記事本（只寫職務和習慣，客戶、單價不要寫）","複製這一句","打開你的 AI 的設定，找到放「自訂指示」的地方（各家的路徑看當天群組貼文）","貼上，按儲存","開一個「新對話」","再問昨天那題，一個字都不要改：<span class='say'>你覺得我是做什麼工作的？直接猜一個，不准說不知道。<\/span>"],"qa":[["我找不到那個設定？","先不用找。把那句留在手機記事本，每次開新對話先貼上去，效果一樣。"],["存了，它還是亂猜？","檢查：有沒有按到儲存、是不是開「新」對話。還不行就截圖貼到群組。"],["把自己寫進去安全嗎？","只寫職務和工作習慣就好。客戶名稱、單價、圖面、製程參數、同事的個人資料都不要寫。"]]},{"day":3,"title":"講清楚四件事"},{"day":4,"title":"給資料再問"},{"day":5,"title":"它會講錯，要查證","tags":["retest","wall"]},{"day":6,"title":"公司資料的紅線","tags":["start"],"gate":"start"},{"day":7,"title":"寫訊息、公告、信"},{"day":8,"title":"整理會議與長文"},{"day":9,"title":"Excel 卡關問它"},{"day":10,"title":"拍照、截圖問","tags":["end","retest"],"gate":"end"},{"day":11,"title":"給範例它就會學"},{"day":12,"title":"讓它先問你"},{"day":13,"title":"糾正它，然後存成規矩"},{"day":14,"title":"請它自己檢查"},{"day":15,"title":"免費版和付費版差在哪","tags":["retest","wall"],"kind":"check"},{"day":16,"title":"聊天和 Agent 差在哪","tags":["start"],"gate":"start","kind":"note"},{"day":17,"title":"三個 Agent 是什麼","kind":"note"},{"day":18,"title":"交辦像開工單","kind":"note"},{"day":19,"title":"規則、記憶、固定做法","kind":"check"},{"day":20,"title":"它會動手，所以要有底線","tags":["end","retest"],"gate":"end","kind":"note"}]};
+/* ===== 內容：由 build_v2.py 從「任務資料_v2.json」放進來。還沒開放的任務只有編號、標題、類型。 ===== */
+const DATA = {"open":2,"opener":"以後請用繁體中文、白話回答，先講結論。","redline":"客戶名稱、單價、圖面不要貼給 AI","zones":[{"name":"新手村","sub":"第 1 週｜敢用、會問"},{"name":"委託小鎮","sub":"第 2 週｜用在每天的工作"},{"name":"賢者之森","sub":"第 3 週｜讓它更準、記得你"},{"name":"魔像高塔","sub":"第 4 週｜從聊天到 AI Agent"}],"days":[{"day":1,"title":"它認識你嗎","type":"基準","foe":"亂猜史萊姆","bad":"不認識你，只好亂猜","punch":"它不是笨，是不認識你。","sentence":null,"paste":false,"needsJob":false,"groupDone":true,"steps":[{"text":"打開你的 AI（ChatGPT、Gemini、Claude 哪個都行）"},{"text":"開一個「新對話」（一定要新的，不然它會偷看前面的聊天作弊）"},{"text":"一個字都不要改，貼這句：","say":"你覺得我是做什麼工作的？直接猜一個，不准說不知道。"},{"text":"看它怎麼掰，截圖留著"}],"qa":[["我還沒有 AI 可以用？","ChatGPT、Gemini、Claude 都有免費版，挑一個裝就好，今天的實驗免費版就能做。"],["它居然猜對了！","代表你以前跟它聊過工作，它記起來了。恭喜你領先一步。"],["它一直說「我無法得知」，就是不猜？","再補一句「沒關係，隨便猜一個就好」。"],["問這個會不會洩漏公司資料？","這句話裡沒有任何公司的東西，放心。之後的規矩也一樣：客戶、單價、圖面不貼。"]],"extra":{"kind":"note","label":"記下牠猜你是做什麼的（可以不填）","hint":"這是你的起點，之後 AI 重考時拿來比","placeholder":"例如：它猜我是老師"},"next":""},{"day":2,"title":"先說你是誰","type":"規矩","foe":"罐頭史萊姆","bad":"不知道你是誰，只會給罐頭答案","punch":"差別只有一句話：你有沒有先跟它說你是誰。","sentence":{"goes":"最後一行","text":"我的工作是："},"paste":false,"needsJob":true,"groupDone":true,"steps":[{"text":"打開你的 AI，開一個「新對話」"},{"text":"打這句送出（字不用一模一樣，意思到就好）：","say":"你可以幫我做哪三件事？"},{"text":"看完它的回答，再打一句，告訴它你的工作。例如：我的工作是食品工廠的倉管。只打工作，公司名字、客戶、單價不要打：","job":true},{"text":"不管它回什麼，再問一次：","say":"那你可以幫我做哪三件事？"}],"tip":"字不用一模一樣，意思到就好。","see":["第一次：它講得很一般（寫文章、翻譯、查資料那種）。","第二次：三件事多半都跟你的工作有關。"],"more":"開新對話它多半又忘了。下週三（12/30）教你存起來，不用每次重打。","share":"截第二次的回答貼到群組，看誰的 AI 變最內行。沒空截圖的，在群組那一則按個讚。","qa":[["＿＿要填什麼？","大家平常怎麼叫你的工作就怎麼打，像作業員、組長、助理、業務。"],["第一次它就講跟我工作有關的？","代表你以前跟它聊過工作，它自己記住了，算賺到。一樣截圖貼到群組。"],["我打完工作，它就自己講能幫我什麼了？","這樣也算成功。第四步照樣再問一次，看它講的三件事。"],["第二次還是很一般？","看兩個地方：第三步那句有沒有真的送出去；第四步是不是在同一個對話裡問的。還不行就截圖貼到群組。"],["打自己的工作安全嗎？","只打工作就好。公司名字、客戶、單價、圖面都不要打。"]],"next":"下週一玩二選一：同一件事兩種問法，先猜哪個答得好"},{"day":3,"title":"講不清楚先問我","type":"規矩"},{"day":4,"title":"給資料再問","type":"規矩"},{"day":5,"title":"把說明書裝進去","type":"頭目"},{"day":6,"title":"它會講錯，要查證","type":"規矩"},{"day":7,"title":"貼之前看三件事","type":"紅線"},{"day":8,"title":"寫一則今天要發的訊息","type":"規矩"},{"day":9,"title":"亂筆記變四欄表","type":"招式"},{"day":10,"title":"說明書更新＋AI 重考","type":"頭目"},{"day":11,"title":"拍照問它","type":"招式"},{"day":12,"title":"表格與公式","type":"招式"},{"day":13,"title":"給它看範例","type":"招式"},{"day":14,"title":"糾正它，存成規矩","type":"規矩"},{"day":15,"title":"說明書更新＋AI 重考","type":"頭目"},{"day":16,"title":"聊天和交辦差在哪","type":"招式"},{"day":17,"title":"寫一張工單","type":"招式"},{"day":18,"title":"我的固定用法","type":"招式"},{"day":19,"title":"看我的 AI 助理上工","type":"觀摩"},{"day":20,"title":"畢業重考","type":"頭目"}]};
 const OPEN = DATA.open;
 const ZC = ["--z1", "--z2", "--z3", "--z4"];
-const ZONES = DATA.zones.map((z, i) => ({name: z.name, sub: z.sub.replace("｜", "<br>"), c: ZC[i]}));
-const TAG = {start:"關卡開跑", end:"截止", wall:"作品牆", retest:"重考"};
-const RETEST = "重考日：開一個新對話，再問任務 1 那題「你覺得我是做什麼工作的？直接猜一個，不准說不知道。」跟任務 1 的截圖比一比。";
-const DAYS = DATA.days.map(d => ({t:d.title, foe:d.foe, bad:d.bad, punch:d.punch, steps:d.steps || [], qa:d.qa || [], label:d.label, sub:d.sub,
-  save:d.save || "", kind:d.kind, checkText:d.checkText, retest:d.retest, gate:d.gate, gateKey:d.gateKey, tags:d.tags, special:d.special}));
+const ZONES = DATA.zones.map((z, i) => ({name: z.name, sub: z.sub, c: ZC[i]}));
+const DAYS = DATA.days;
+const BOSS = "頭目", SKILL = "招式";
+const GO = {book: "說明書", card: "招式卡", job: "最後一行"};
+const BLANK = "＿＿";
+const isOpen = d => d <= OPEN;
+/* 「我的工作是：」那一行是哪一天教的；那一天還沒開放，整本就不會有這一行 */
+const JOBDAY = DAYS.find(D => isOpen(D.day) && D.sentence && D.sentence.goes === GO.job) || null;
+const JOBHEAD = JOBDAY ? JOBDAY.sentence.text : "";
 
 /* ===== 狀態（只存在這支手機的瀏覽器裡） ===== */
-const KEY = "peipao-map-v1";
+const KEY = "peipao-map-v2";
 let S = load();
-function load(){ try{ const j = JSON.parse(localStorage.getItem(KEY)); if(j && j.saved) return j; }catch(e){} return {saved:{}, g1:false, g2:false}; }
+function load(){
+  const base = {v: 2, done: {}, job: "", custom: {}, notes: {}};
+  try{
+    const j = JSON.parse(localStorage.getItem(KEY));
+    if(j && j.v === 2){
+      ["done", "custom", "notes"].forEach(k => { if(j[k] && typeof j[k] === "object") base[k] = j[k]; });
+      if(typeof j.job === "string") base.job = j.job;
+      return base;
+    }
+  }catch(e){}
+  /* 第一次打開新版：把舊版地圖（第 1、2 天）存在這支手機的進度搬過來，舊的不刪 */
+  try{
+    const o = JSON.parse(localStorage.getItem("peipao-map-" + "v1"));
+    if(o && o.saved && typeof o.saved === "object"){
+      Object.keys(o.saved).forEach(k => { const n = +k; if(n >= 1 && n <= OPEN) base.done[n] = 1; });
+      const m = /^我是(.+?)，在(.+?)上班/.exec(typeof o.saved[2] === "string" ? o.saved[2] : "");
+      if(m && !/[【】]/.test(m[1] + m[2])) base.job = (m[2] + "的" + m[1]).slice(0, 40);
+    }
+  }catch(e){}
+  return base;
+}
 function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const isDone = d => Object.prototype.hasOwnProperty.call(S.saved, d);
-const doneCount = () => Object.keys(S.saved).length;
-const spellCount = () => DAYS.filter((x,i) => isDone(i+1) && !x.kind).length;
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const isDone = d => !!S.done[d];
+const doneCount = () => DAYS.filter(D => isDone(D.day)).length;
+const zoneOf = d => Math.floor((d - 1) / 5);
 const zcol = zi => getComputedStyle(document.body).getPropertyValue(ZONES[zi].c).trim();
+const jobText = () => (S.job || "").trim();
+const jobLine = () => JOBHEAD + (jobText() || BLANK);
+const sentText = D => (S.custom[D.day] || "").trim() || D.sentence.text;
+const ruleDays = () => DAYS.filter(D => isOpen(D.day) && D.sentence && D.sentence.goes === GO.book).sort((a, b) => a.sentence.order - b.sentence.order);
+const cardDays = () => DAYS.filter(D => isOpen(D.day) && D.sentence && D.sentence.goes === GO.card);
+/* 整本＝到今天為止的標準版：已開放的規矩日都算，不管有沒有按完成；自己改過的句子優先 */
+function wholeText(){
+  const a = [DATA.opener];
+  ruleDays().forEach(D => a.push(sentText(D)));
+  if(JOBDAY) a.push(JOBHEAD + jobText());
+  return a.join("\n");
+}
+/* 夥伴：第一句存下去就破殼，之後每過一個頭目日進化一階（0 是蛋，最多到 5） */
+function petStage(){
+  const hatched = DAYS.some(D => isDone(D.day) && D.sentence);
+  const boss = DAYS.filter(D => D.type === BOSS && isDone(D.day)).length;
+  return (hatched || boss ? 1 : 0) + boss;
+}
+const petImg = st => PET[Math.min(st, PET.length - 1)];
+const petName = st => PETNAME[Math.min(st, PETNAME.length - 1)];
 
-/* ===== 頂部 ===== */
+/* ===== 頂部與底部 ===== */
+function renderDock(){
+  $("#mainBtn").classList.remove("ok");
+  $("#mainBtn").innerHTML = isDone(OPEN) ? ICON.copy(22) + "複製我的 AI 說明書" : ICON.flag(22) + "做今天的任務";
+}
 function renderTop(){
-  const n = doneCount(), r = spellCount();
-  const stage = r >= 12 ? 3 : r >= 6 ? 2 : r >= 2 ? 1 : 0;
-  $("#avatar").innerHTML = PET[stage];
-  $("#lv").textContent = "等級 " + n;
-  $("#rank").innerHTML = "稱號：<b>" + (S.g2 ? "可以帶人" : S.g1 ? "上線作業" : "新人報到") + "</b>";
-  $("#pet").innerHTML = "夥伴：<b>" + PETNAME[stage] + "</b>（學會 " + r + " 句咒語）";
+  const n = doneCount(), st = petStage();
+  $("#avatar").innerHTML = petImg(st);
+  $("#pet").innerHTML = "夥伴：<b>" + petName(st) + "</b>";
   $("#barFill").style.width = (n / 20 * 100) + "%";
-  $("#barText").textContent = "已完成 " + n + " / 20 個任務";
-  $("#bookBtn").innerHTML = ICON.book(24) + "咒語書：我的 AI 說明書（" + r + " 句）";
+  $("#barText").textContent = "已完成 " + n + "／20";
+  renderDock();
 }
 
 /* ===== 地圖 ===== */
+let lastW = 0;
 function renderMap(){
   const map = $("#map"), W = map.clientWidth || 380, cx = W / 2, amp = Math.min(108, W * 0.27);
+  lastW = W;
   let y = 6, html = "", pts = [];
   ZONES.forEach((z, zi) => {
     const top = y;
-    html += `<div class="zhead serif" style="top:${y}px">${ZICO[zi]}${z.name}<small>${z.sub}</small></div>`;
-    y += 134;
+    html += `<div class="zhead serif" style="top:${y}px">${ZICO[zi]}<span>${esc(z.name)}</span><small>${esc(z.sub).replace("｜", "<br>")}</small></div>`;
+    y += 142;
     for(let k = 0; k < 5; k++){
       const i = zi * 5 + k;
       pts.push({x: cx + Math.sin(i * 1.05 + .4) * amp, y, zi});
-      y += 114;
+      y += 120;
     }
     html = `<div class="zone" style="top:${top - 4}px;height:${y - top - 26}px;background:var(${z.c})"></div>` + html;
-    if(zi < 3){ const gx = (cx + Math.sin((zi*5+4) * 1.05 + .4) * amp + cx + Math.sin((zi*5+5) * 1.05 + .4) * amp) / 2; html += `<div class="bridge" style="top:${y - 32}px;text-align:${gx > cx ? "left" : "right"};padding:0 22px">～ 往${ZONES[zi+1].name} ～</div>`; }
-    y += 34;
+    if(zi < 3){ const gx = (pts[zi*5+4].x + cx + Math.sin((zi*5+5) * 1.05 + .4) * amp) / 2; html += `<div class="bridge" style="top:${y - 34}px;text-align:${gx > cx ? "left" : "right"};padding:0 18px">～ 往${esc(ZONES[zi+1].name)} ～</div>`; }
+    y += 36;
   });
   let segs = "";
   for(let i = 0; i < 19; i++){
@@ -271,133 +357,234 @@ function renderMap(){
     const on = isDone(i+1) && isDone(i+2);
     segs += `<path class="seg${on ? " on" : ""}" d="M${a.x},${a.y} C${a.x},${my} ${b.x},${my} ${b.x},${b.y}"/>`;
   }
-  const stage = (() => { const r = spellCount(); return r >= 12 ? 3 : r >= 6 ? 2 : r >= 2 ? 1 : 0; })();
+  const st = petStage();
   pts.forEach((p, i) => {
     const d = i + 1, D = DAYS[i], z = ZONES[p.zi];
-    const locked = d > OPEN, done = isDone(d), today = d === OPEN;
-    const cls = ["node", "serif", done ? "done" : "", locked ? "lock" : "", today && !done ? "today" : "", D.gate ? "gate" : ""].join(" ");
+    const locked = d > OPEN, done = isDone(d), today = d === OPEN, boss = D.type === BOSS;
+    const cls = ["node", "serif", done ? "done" : "", locked ? "lock" : "", today && !done ? "today" : "", boss ? "boss" : ""].filter(Boolean).join(" ");
     const face = locked ? ICON.lock(24) : done ? ICON.flag(28) : d;
-    html += `<button class="${cls}" data-day="${d}" style="left:${p.x}px;top:${p.y}px;--zc:var(${z.c})" aria-label="任務 ${d} ${D.t}${locked ? "，迷霧還沒散開" : done ? "，已完成" : ""}"><span>${face}</span></button>`;
-    if(today) html += `<div class="here" style="left:${p.x}px;top:${p.y}px">${PET[stage].replace('width="44" height="44"','width="26" height="26"')}<b>你在這裡</b></div>`;
-    const left = p.x > cx + 8;
-    const lx = left ? p.x - 46 - 148 : p.x + 46;
-    html += `<div class="lab ${left ? "l" : ""} ${locked ? "dim" : ""}" style="left:${lx}px;top:${p.y}px"><small>任務 ${d}${locked ? "｜迷霧中" : ""}</small>${D.t}${D.tags ? `<span class="lt">${D.tags.map(t => `<i>${TAG[t]}</i>`).join("")}</span>` : ""}</div>`;
+    const say = `任務 ${d} ${D.title}${boss ? "，頭目" : ""}${locked ? "，迷霧還沒散開" : done ? "，已完成" : ""}`;
+    html += `<button class="${cls}" data-day="${d}" style="left:${p.x}px;top:${p.y}px;--zc:var(${z.c})" aria-label="${esc(say)}">${boss ? CROWN : ""}<span>${face}</span></button>`;
+    if(today) html += `<div class="here" style="left:${p.x}px;top:${p.y - (boss ? 74 : 42)}px"><div>${petImg(st).replace('width="44" height="44"', 'width="26" height="26"')}<b>今天的任務</b></div></div>`;
+    const gap = (boss ? 42 : 34) + 12, left = p.x > cx;
+    const room = Math.max(84, Math.min(176, (left ? p.x : W - p.x) - gap - 4));
+    const lx = left ? p.x - gap - room : p.x + gap;
+    html += `<div class="lab ${left ? "l" : ""} ${locked ? "dim" : ""}" style="left:${lx}px;top:${p.y}px;width:${room}px"><small>任務 ${d}${boss ? "｜頭目" : ""}${locked ? "｜迷霧中" : ""}</small>${esc(D.title)}</div>`;
   });
-  html += `<div class="end serif" style="top:${y - 26}px">走到這裡，你就結業了</div>`;
-  html += `<div class="compass" style="top:${pts[0].y - 30}px;${pts[0].x > cx ? "left:8px;right:auto" : ""}">${COMPASS}</div>`;
+  html += `<div class="end serif" style="top:${y - 28}px">走到這裡，你就結業了</div>`;
+  html += `<div class="compass" style="top:${pts[0].y - 30}px;${pts[0].x > cx ? "" : "left:8px;right:auto"}">${COMPASS}</div>`;
   map.style.height = (y + 12) + "px";
   map.innerHTML = `<svg class="route" viewBox="0 0 ${W} ${y + 12}" preserveAspectRatio="none">${segs}</svg>` + html;
 }
+/* 打開就捲到今天的任務（已開放裡編號最大的那個） */
+function scrollToToday(){
+  const el = document.querySelector(`.node[data-day="${OPEN}"]`);
+  if(!el) return;
+  const top = $(".top"), r = el.getBoundingClientRect(), dockH = 86;
+  const topH = (parseFloat(getComputedStyle(top).top) || 0) + top.getBoundingClientRect().height;
+  const mid = topH + (window.innerHeight - topH - dockH) / 2;
+  window.scrollTo(0, Math.max(0, r.top + window.scrollY + r.height / 2 - mid));
+}
 
 /* ===== 抽屜 ===== */
-let openDay = 0;
-function openSheet(html){ $("#sheet").innerHTML = `<div class="grab"></div><button class="x" data-close aria-label="關閉">✕</button>` + html; $("#sheet").scrollTop = 0; $("#sheet").classList.add("show"); $("#veil").classList.add("show"); }
-function closeSheet(){ $("#sheet").classList.remove("show"); $("#veil").classList.remove("show"); openDay = 0; }
-function specialHtml(sp){ return sp ? `<div class="special"><h3>${sp.title}</h3><ul>${sp.items.map(x => `<li>${x}</li>`).join("")}</ul></div>` : ""; }
+let openDay = 0, sheetKind = "", editing = 0;
+function openSheet(kind, html, keepScroll){
+  const sh = $("#sheet"), pos = sh.scrollTop;
+  sheetKind = kind;
+  sh.innerHTML = `<div class="grab"></div><button class="x" data-close aria-label="關閉">✕</button>` + html + `<div style="clear:both"></div>`;
+  sh.scrollTop = keepScroll ? pos : 0;
+  sh.classList.add("show"); $("#veil").classList.add("show");
+}
+function closeSheet(){ $("#sheet").classList.remove("show"); $("#veil").classList.remove("show"); openDay = 0; sheetKind = ""; editing = 0; }
+function sheetShowing(kind){ return sheetKind === kind && $("#sheet").classList.contains("show"); }
 
-function showDay(d, justTamed){
-  const zi = Math.floor((d-1)/5), D = DAYS[d-1], z = ZONES[zi], zc = `style="--zc:var(${z.c})"`;
+const COPY_LABEL = "複製這一句";
+/* 一句要給 AI 的話＋旁邊一顆複製鈕。短句並排，長句把按鈕放到下面 */
+function sayBlock(text){
+  return `<div class="say${text.length > 14 ? " long" : ""}"><span class="saytext">${esc(text)}</span><button class="copy" data-copy="${esc(text)}">${COPY_LABEL}</button></div>`;
+}
+function sayJob(){
+  return `<div class="say long"><span class="saytext" data-jobline>${esc(jobLine())}</span><button class="copy" data-copyjob>${COPY_LABEL}</button></div>`;
+}
+/* 「我的工作」全站只有這一格（任務卡、收尾卡、說明書頁用的是同一個值） */
+function jobField(){
+  return `<div class="jobbox"><label for="jobInput">我的工作<small>填一次就好，之後都會自動帶上</small></label>
+    <input id="jobInput" data-job type="text" autocomplete="off" maxlength="40" placeholder="例如：食品工廠的倉管" value="${esc(S.job)}">
+    <div class="jobhint" data-jobhint role="alert"></div></div>`;
+}
+function needJob(){
+  const inp = $("#sheet [data-job]");
+  if(!inp) return;
+  const hint = $("#sheet [data-jobhint]");
+  if(hint) hint.textContent = "先填你的工作";
+  inp.classList.remove("flash"); void inp.offsetWidth; inp.classList.add("flash", "need");
+  inp.scrollIntoView({block: "center", behavior: "smooth"});
+  try{ inp.focus({preventScroll: true}); }catch(e){ inp.focus(); }
+}
+function stepHtml(s, D){
+  let h = `<div>${esc(s.text)}</div>`;
+  if(s.say) h += sayBlock(s.say);
+  if(s.sentence && D.sentence && D.sentence.goes !== GO.job) h += sayBlock(sentText(D));
+  if(s.job) h += jobField() + sayJob();
+  if(s.note) h += `<div class="note">（${esc(s.note)}）</div>`;
+  return `<li>${h}</li>`;
+}
+
+function showDay(d){
+  const zi = zoneOf(d), D = DAYS[d-1], z = ZONES[zi], zc = `style="--zc:var(${z.c})"`;
   openDay = d;
-  const chips = `<div class="chips" ${zc}><span class="chip">${z.name}</span><span class="chip plain">任務 ${d}</span>${(D.tags||[]).map(t => `<span class="chip plain">${TAG[t]}</span>`).join("")}</div>`;
+  const chips = `<div class="chips" ${zc}><span class="chip">${esc(z.name)}</span><span class="chip plain">任務 ${d}</span><span class="chip plain">${esc(D.type)}</span></div>`;
   if(d > OPEN){
-    openSheet(`${chips}<h2 class="serif">${D.t}</h2><div class="empty">${ICON.lock(30)}<br><b>迷霧還沒散開</b><br>課程走到第 ${d} 天的早上，這個任務就會出現。<br>先把前面走過的任務完成吧。</div>`);
+    openSheet("day", `${chips}<h2 class="serif">${esc(D.title)}</h2><div class="empty">${ICON.lock(30)}<br><b>迷霧還沒散開</b><br>課程走到第 ${d} 天的早上，這個任務就會出現。<br>先把前面走過的任務完成吧。</div>`);
     return;
   }
   const done = isDone(d);
-  const foe = `<div class="foe ${justTamed ? "tamed" : ""}" ${zc}>${FOE[zi](zcol(zi))}<div><b class="serif">${D.foe}</b><span>${D.bad}</span><br><em>${done ? "已收服，現在是你的幫手" : "學會今天的咒語就能收服牠"}</em></div></div>`;
+  const foe = `<div class="foe" ${zc}>${FOE[zi](zcol(zi))}<div><b class="serif">${esc(D.foe)}</b><span>${esc(D.bad)}</span><em>${done ? "已收服，現在是你的幫手" : "做完今天的任務就能收服牠"}</em></div></div>`;
   let body = "";
-  if(D.steps.length){
-    body += `<div class="sec"><h3>任務步驟（5 分鐘）</h3><ol>${D.steps.map(s => `<li>${s}</li>`).join("")}</ol></div>`;
-    if(D.qa.length) body += `<details class="qa"><summary>卡住看這裡（${D.qa.length} 題）</summary>${D.qa.map(q => `<p><b>Q：${q[0]}</b>A：${q[1]}</p>`).join("")}</details>`;
-  }
-  if(D.retest){
-    const g = S.saved[1] ? `<br>你在任務 1 記的是：「${esc(S.saved[1])}」` : "";
-    body += `<div class="sec"><h3>重考</h3>${RETEST}${g}</div>`;
-  }
-  body += specialHtml(D.special);
-  let save = "";
-  if(D.kind === "check"){
-    save = `<div class="save"><button class="big" data-save="check">${done ? "已完成 ✓" : D.checkText}</button></div>`;
-  }else{
-    const val = done ? S.saved[d] : D.save;
-    const lab = D.label || "今天學會的咒語";
-    const sub = D.sub || (D.kind ? "這一則是你自己的冒險紀錄" : "就是「今天存這一句」，可以改成自己的話，也可以照抄");
-    save = `<div class="save"><label for="saveBox" class="serif">${lab}<small>${sub}</small></label>
-      <textarea id="saveBox" placeholder="用自己的話寫一句就好">${esc(val)}</textarea>
-      <div class="hint">${D.kind ? "存下去會記在咒語書後面的「冒險紀錄」。" : "存下去會收進咒語書（我的 AI 說明書）。"}</div>
-      <button class="big" data-save="text">${done ? "改好了，再存一次" : (D.kind ? "記下來，完成任務" : "唸出咒語，收服牠")}</button>
-      ${done ? `<p class="okline">這個任務已經完成 ✓</p>` : ""}</div>`;
-  }
-  let gate = "";
-  if(D.gateKey){
-    const on = S[D.gateKey];
-    gate = `<div class="save"><button class="big ghost" data-gate="${D.gateKey}">${on ? "已交件 ✓（再按一次取消）" : "我已經在群組交了三樣"}</button></div>`;
-  }
-  openSheet(`${chips}<h2 class="serif">${D.t}</h2><p class="punch">${D.punch}</p>${foe}${body}${save}${gate}`);
+  if(D.paste) body += `<div class="redbig">${ICON.warn(28)}<span>${esc(DATA.redline)}</span></div>`;
+  body += `<div class="sec"><h3>任務步驟（約 5 分鐘）</h3><ol>${(D.steps || []).map(s => stepHtml(s, D)).join("")}</ol>${D.tip ? `<p class="tip">${esc(D.tip)}</p>` : ""}</div>`;
+  if((D.see && D.see.length) || D.more) body += `<div class="sec"><h3>你會看到</h3>${D.see && D.see.length ? `<ul>${D.see.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}${D.more ? `<p>${esc(D.more)}</p>` : ""}</div>`;
+  if(D.share) body += `<div class="sec"><h3>做完之後</h3>${esc(D.share)}</div>`;
+  if(D.qa && D.qa.length) body += `<details class="qa"><summary>卡住看這裡（${D.qa.length} 題）</summary>${D.qa.map(q => `<p><b>Q：${esc(q[0])}</b>A：${esc(q[1])}</p>`).join("")}</details>`;
+  if(D.extra && D.extra.kind === "note") body += `<div class="notebox"><label for="noteInput">${esc(D.extra.label)}${D.extra.hint ? `<small>${esc(D.extra.hint)}</small>` : ""}</label>
+    <input id="noteInput" data-note type="text" autocomplete="off" maxlength="60" placeholder="${esc(D.extra.placeholder)}" value="${esc(S.notes[d])}"></div>`;
+  const mainLabel = done ? "已收服 ✓（再看一次收尾卡）" : D.sentence ? "做完了，存進說明書（收服牠）" : "做完了（收服牠）";
+  const save = `<div class="save"><button class="big" data-finish="main">${mainLabel}</button>${!done && D.groupDone ? `<button class="big ghost" data-finish="group">我在群組做過了</button>` : ""}</div>`;
+  openSheet("day", `${chips}<h2 class="serif">${esc(D.title)}</h2>${D.punch ? `<p class="punch">${esc(D.punch)}</p>` : ""}${foe}${body}${save}`);
 }
 
-function showBook(){
-  const rules = [], notes = [];
-  DAYS.forEach((D, i) => { const d = i + 1; if(!isDone(d) || D.kind === "check") return; (D.kind ? notes : rules).push([d, D.t, S.saved[d]]); });
-  const li = a => a.map(r => `<li><small>任務 ${r[0]}｜${r[1]}</small>${esc(r[2]).replace(/\n/g, "<br>")}</li>`).join("");
-  let h = `<div class="chips"><span class="chip plain">咒語書＝我的 AI 說明書</span></div><h2 class="serif">學會的咒語（${rules.length} 句）</h2>
-    <p class="punch">一鍵複製，貼進你的 AI 的設定；沒有設定功能的，每次開新對話先貼。</p>`;
-  h += rules.length ? `<ul class="booklist">${li(rules)}</ul>` : `<div class="empty">還沒有咒語。<br>完成一個任務，這裡就多一句。</div>`;
-  h += `<button class="big" id="copyBtn" ${rules.length ? "" : "disabled"}>一鍵複製全部咒語</button>`;
-  if(notes.length) h += `<h2 class="serif" style="margin-top:22px">冒險紀錄</h2><ul class="booklist">${li(notes)}</ul>`;
-  h += `<p class="hint" style="margin-top:14px">這些內容只存在這支手機的瀏覽器裡。換手機或清除瀏覽資料會不見，重要的先複製出來留著。</p>`;
-  openSheet(h);
+/* 做完：主鈕要先填好工作；「我在群組做過了」不用，收尾卡再請他填（不填也能過） */
+function finish(d, via){
+  const D = DAYS[d-1];
+  if(d > OPEN) return;
+  if(isDone(d)) return showDone(d);
+  if(via === "main" && D.needsJob && !jobText()) return needJob();
+  const before = petStage();
+  S.done[d] = 1;
+  persist(); renderTop(); renderMap();
+  showDone(d, before);
 }
 
-/* ===== 小效果 ===== */
+/* 最小版收尾卡：今天完成 ✓、夥伴、說明書多了哪一句、下一題預告、關閉 */
+function showDone(d, before){
+  const D = DAYS[d-1], st = petStage(), s = D.sentence;
+  openDay = d;
+  let petMsg = "夥伴：" + petName(st);
+  if(before !== undefined && st > before) petMsg = before === 0 ? "夥伴破殼了" : "夥伴長大了：" + petName(st);
+  let add;
+  if(!s) add = `<p class="tamed">今天沒有新句子要存，說明書不變。</p>`;
+  else if(s.goes === GO.job) add = `<div class="sec"><h3>我的 AI 說明書多了這一句</h3><div class="bt" data-jobline>${esc(jobLine())}</div>${jobText() ? "" : jobField() + `<p class="note">現在不填也可以。之後複製整本時會再請你填。</p>`}</div>`;
+  else add = `<div class="sec"><h3>${s.goes === GO.card ? "招式卡多了這一張" : "我的 AI 說明書多了這一句"}</h3><div class="bt">${esc(sentText(D))}</div></div>`;
+  openSheet("done", `<div class="donecard"><h2 class="serif">今天完成 ✓</h2><div class="petbig">${petImg(st)}</div><p class="petmsg">${esc(petMsg)}</p>
+    <p class="tamed">收服了「${esc(D.foe)}」</p>${add}${D.next ? `<div class="sec"><h3>下一題預告</h3>${esc(D.next)}</div>` : ""}
+    <div class="save"><button class="big" data-close>關閉</button></div></div>`);
+}
+
+function foeMini(d){ const zi = zoneOf(d); return FOE[zi](zcol(zi)); }
+function showBook(keepScroll){
+  openDay = 0;
+  const rules = ruleDays(), cards = cardDays();
+  let h = `<div class="chips"><span class="chip plain">只存在這支手機</span></div><h2 class="serif">我的 AI 說明書</h2>
+    <p class="punch">按「複製整本」，貼進你的 AI 的設定。找不到設定的人，每次開新對話先貼這一整本，一樣有用。</p><ol class="booklist">`;
+  h += `<li><div class="who"><b>開頭</b></div><div class="bt">${esc(DATA.opener)}</div></li>`;
+  rules.forEach(D => {
+    const d = D.day, done = isDone(d), mine = (S.custom[d] || "").trim();
+    h += `<li class="${done ? "" : "todo"}"><div class="who">${foeMini(d)}<b>${esc(D.foe)}</b><em>${done ? "已收服" : "還沒收服"}</em></div>`;
+    if(editing === d) h += `<textarea id="editBox" aria-label="改成我的話">${esc(mine || D.sentence.text)}</textarea><div class="rowbtn"><button class="mini strong" data-editsave="${d}">存好</button><button class="mini" data-editreset="${d}">改回標準版</button></div>`;
+    else h += `<div class="bt">${esc(mine || D.sentence.text)}</div><button class="mini" data-edit="${d}">${mine ? "再改一次" : "改成我的話"}</button>`;
+    h += `</li>`;
+  });
+  if(JOBDAY) h += `<li class="${isDone(JOBDAY.day) ? "" : "todo"}"><div class="who">${foeMini(JOBDAY.day)}<b>${esc(JOBDAY.foe)}</b><em>${isDone(JOBDAY.day) ? "已收服" : "還沒收服"}</em></div><div class="bt" data-jobline>${esc(jobLine())}</div>${jobField()}</li>`;
+  h += `</ol>`;
+  if(rules.concat(JOBDAY ? [JOBDAY] : []).some(D => !isDone(D.day))) h += `<p class="hint">還沒收服的句子，複製整本時一樣會帶上。</p>`;
+  h += `<button class="big" data-copyall>${ICON.copy(22)}複製整本</button>`;
+  h += `<h2 class="serif" style="margin-top:26px">招式卡</h2><p class="punch">用到才貼，不算進整本。</p>`;
+  if(cards.length) h += `<ul class="booklist">${cards.map(D => `<li class="${isDone(D.day) ? "" : "todo"}"><div class="who">${foeMini(D.day)}<b>${esc(D.foe)}</b><em>${isDone(D.day) ? "已收服" : "還沒收服"}</em></div><div class="bt">${esc(sentText(D))}</div><button class="copy" data-copy="${esc(sentText(D))}">${COPY_LABEL}</button></li>`).join("")}</ul>`;
+  else { const first = DAYS.find(D => D.type === SKILL); h += `<div class="empty">還沒有招式卡。${first ? `<br>走到任務 ${first.day}，這裡就會有第一張。` : ""}</div>`; }
+  h += `<p class="hint">這些內容只存在這支手機的瀏覽器裡。換手機或清除瀏覽資料會不見，重要的先複製出來留著。</p>`;
+  openSheet("book", h, keepScroll);
+}
+
+/* ===== 小效果與複製 ===== */
 function toast(t){ const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 1800); }
-function burst(x, y){
-  const cs = ["--z1","--z2","--z3","--z4","--gold"];
-  for(let i = 0; i < 18; i++){
-    const s = document.createElement("i"), a = Math.PI * 2 * i / 18, r = 60 + Math.random() * 60;
-    s.className = "spark"; s.style.left = x + "px"; s.style.top = y + "px";
-    s.style.background = `var(${cs[i % cs.length]})`;
-    s.style.setProperty("--dx", Math.cos(a) * r + "px"); s.style.setProperty("--dy", Math.sin(a) * r + "px");
-    document.body.appendChild(s); setTimeout(() => s.remove(), 950);
-  }
-}
 function copyText(t){
-  const fallback = () => { const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); let ok = false; try{ ok = document.execCommand("copy"); }catch(e){} ta.remove(); return ok; };
+  const fallback = () => {
+    const ta = document.createElement("textarea");
+    ta.value = t; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0"; ta.style.fontSize = "16px";
+    document.body.appendChild(ta); ta.select();
+    try{ ta.setSelectionRange(0, t.length); }catch(e){}
+    let ok = false;
+    try{ ok = document.execCommand("copy"); }catch(e){}
+    ta.remove();
+    return ok;
+  };
   if(navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(() => true, fallback);
   return Promise.resolve(fallback());
 }
-function refresh(){ persist(); renderTop(); renderMap(); }
+/* 按了顯示「已複製」，過一下變回原本的字 */
+function markCopied(btn, restore){
+  if(!btn) return;
+  if(!btn._label) btn._label = btn.innerHTML;
+  btn.innerHTML = "已複製 ✓"; btn.classList.add("ok");
+  clearTimeout(btn._t);
+  btn._t = setTimeout(() => { if(restore) restore(); else { btn.innerHTML = btn._label; btn.classList.remove("ok"); } }, 1600);
+}
+function doCopy(text, btn){ copyText(text).then(ok => { if(ok) markCopied(btn); else toast("複製失敗，請長按文字自己複製"); }); }
+function copyAll(btn, fromDock){
+  if(JOBDAY && !jobText()){
+    const already = sheetShowing("book");
+    if(!already) showBook();
+    setTimeout(needJob, already ? 0 : 340);
+    return;
+  }
+  copyText(wholeText()).then(ok => {
+    if(!ok) return toast("複製失敗，請長按文字自己複製");
+    markCopied(btn, fromDock ? renderDock : null);
+    toast("已複製整本，去貼進你的 AI");
+  });
+}
 
 /* ===== 事件 ===== */
 $("#map").addEventListener("click", e => { const b = e.target.closest(".node"); if(b) showDay(+b.dataset.day); });
 $("#veil").addEventListener("click", closeSheet);
-$("#bookBtn").addEventListener("click", showBook);
-$("#sheet").addEventListener("click", e => {
-  if(e.target.closest("[data-close]")) return closeSheet();
-  const sv = e.target.closest("[data-save]");
-  if(sv){
-    const d = openDay, first = !isDone(d);
-    let text = "✓";
-    if(sv.dataset.save === "text"){
-      text = $("#saveBox").value.trim();
-      if(!text){ toast("先寫一句，照抄預設的也可以"); $("#saveBox").focus(); return; }
-    }
-    S.saved[d] = text;
-    const r = sv.getBoundingClientRect();
-    refresh(); showDay(d, first);
-    if(first){ burst(r.left + r.width / 2, r.top); toast("收服了「" + DAYS[d-1].foe + "」！等級 " + doneCount()); } else toast("已更新");
-    return;
-  }
-  const g = e.target.closest("[data-gate]");
-  if(g){ const k = g.dataset.gate, d = openDay; S[k] = !S[k]; refresh(); showDay(d); if(S[k]){ const r = g.getBoundingClientRect(); burst(r.left + r.width / 2, r.top); toast(k === "g1" ? "稱號升級：上線作業" : "稱號升級：可以帶人"); } return; }
-  if(e.target.closest("#copyBtn")){
-    const t = DAYS.map((D, i) => (!D.kind && isDone(i+1)) ? S.saved[i+1] : null).filter(Boolean).join("\n");
-    copyText(t).then(ok => toast(ok ? "已複製，去貼進你的 AI 吧" : "複製失敗，請長按文字自己複製"));
+$("#bookBtn").addEventListener("click", () => showBook());
+$("#mainBtn").addEventListener("click", e => { if(isDone(OPEN)) copyAll(e.currentTarget, true); else showDay(OPEN); });
+$("#sheet").addEventListener("input", e => {
+  const t = e.target;
+  if(t.matches("[data-job]")){
+    S.job = t.value; persist();
+    document.querySelectorAll("#sheet [data-jobline]").forEach(el => { el.textContent = jobLine(); });
+    if(jobText()){ t.classList.remove("need", "flash"); const hint = $("#sheet [data-jobhint]"); if(hint) hint.textContent = ""; }
+  }else if(t.matches("[data-note]") && openDay){
+    S.notes[openDay] = t.value; persist();
   }
 });
+$("#sheet").addEventListener("click", e => {
+  const t = e.target;
+  let b;
+  if(t.closest("[data-close]")) return closeSheet();
+  if((b = t.closest("[data-copy]"))) return doCopy(b.dataset.copy, b);
+  if((b = t.closest("[data-copyjob]"))) return jobText() ? doCopy(jobLine(), b) : needJob();
+  if((b = t.closest("[data-copyall]"))) return copyAll(b, false);
+  if((b = t.closest("[data-finish]"))) return finish(openDay, b.dataset.finish);
+  if((b = t.closest("[data-edit]"))){ editing = +b.dataset.edit; showBook(true); const box = $("#editBox"); if(box) box.focus(); return; }
+  if((b = t.closest("[data-editsave]"))){
+    const d = +b.dataset.editsave, D = DAYS[d-1], v = $("#editBox").value.trim();
+    if(v && v !== D.sentence.text) S.custom[d] = v; else delete S.custom[d];
+    editing = 0; persist(); showBook(true); toast("存好了");
+    return;
+  }
+  if((b = t.closest("[data-editreset]"))){ delete S.custom[+b.dataset.editreset]; editing = 0; persist(); showBook(true); toast("已改回標準版"); }
+});
 document.addEventListener("keydown", e => { if(e.key === "Escape") closeSheet(); });
-window.addEventListener("resize", renderMap);
+window.addEventListener("resize", () => { if(($("#map").clientWidth || 380) !== lastW) renderMap(); });
+
+try{ history.scrollRestoration = "manual"; }catch(e){}
+$("#redline").textContent = DATA.redline;
+$("#bookBtn").innerHTML = ICON.book(22) + "說明書";
 renderTop(); renderMap();
+requestAnimationFrame(scrollToToday);
+window.addEventListener("load", scrollToToday);
 </script>
 </body>
 </html>
